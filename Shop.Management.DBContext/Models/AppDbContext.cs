@@ -77,7 +77,6 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<Shop>(entity =>
         {
-            entity.Property(e => e.ShopId).ValueGeneratedNever();
             entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
         });
@@ -86,7 +85,6 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.ShopTypeId).HasName("PK_Config_ShopTypes");
 
-            entity.Property(e => e.ShopTypeId).ValueGeneratedNever();
             entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
         });

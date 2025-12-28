@@ -14,4 +14,7 @@ public partial class UnitType
     [StringLength(50)]
     [Unicode(false)]
     public string? Name { get; set; }
+
+    [StringLength(500)]
+    public string? Description { get; set; }
 }

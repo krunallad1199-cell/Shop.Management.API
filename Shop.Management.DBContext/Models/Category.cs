@@ -17,6 +17,8 @@ public partial class Category
 
     public int? SortOrder { get; set; }
 
+    public int? ShopTypeId { get; set; }
+
     public int? ParentId { get; set; }
 
     public bool? IsActive { get; set; }

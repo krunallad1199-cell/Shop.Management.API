@@ -12,8 +12,6 @@ public partial class Product
     [Key]
     public int ProductId { get; set; }
 
-    public int StockUnitCount { get; set; }
-
     [StringLength(255)]
     [Unicode(false)]
     public string ProductName { get; set; } = null!;
@@ -21,6 +19,8 @@ public partial class Product
     public int? SubCategoryId { get; set; }
 
     public int? SupplierId { get; set; }
+
+    public int StockUnitCount { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
     public decimal? CostPrice { get; set; }
