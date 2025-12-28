@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Stationary.Shop.Management.DBContext\Shop.Management.DBContext.csproj" />
+    <ProjectReference Include="..\Shop.Management.DBContext\Shop.Management.DBContext.csproj" />
   </ItemGroup>
 
 </Project>

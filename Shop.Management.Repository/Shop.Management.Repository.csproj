@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Stationary.Shop.Management.DBContext\Shop.Management.DBContext.csproj" />
-    <ProjectReference Include="..\Stationary.Shop.Management.Entity\Shop.Management.Entity.csproj" />
+    <ProjectReference Include="..\Shop.Management.DBContext\Shop.Management.DBContext.csproj" />
+    <ProjectReference Include="..\Shop.Management.Entity\Shop.Management.Entity.csproj" />
   </ItemGroup>
 
 </Project>
