@@ -11,5 +11,6 @@ namespace Shop.Management.Entity.UnitType
     {
         public int unitTypeId { get; set; }
         public string? name { get; set; }
+        public string? description { get; set; }
     }
 }
