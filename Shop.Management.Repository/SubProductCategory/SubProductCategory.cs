@@ -14,7 +14,7 @@ namespace Shop.Management.Repository.SubProductCategory
             _logger = logger;
         }
 
-        public override async Task<Response<string>> SaveSubProductCategory(SubProductCategoryDto _SubProductCategoryDto, string username)
+        public async Task<Response<string>> SaveSubProductCategory(SubProductCategoryDto _SubProductCategoryDto, string username)
         {
             Response<string> res = new();
             try
@@ -65,7 +65,7 @@ namespace Shop.Management.Repository.SubProductCategory
             }
         }
 
-        public override async Task<Response<List<SubProductCategoryDto>>> GetAllSubProductCategory()
+        public async Task<Response<List<SubProductCategoryDto>>> GetAllSubProductCategory()
         {
             try
             {
@@ -101,7 +101,7 @@ namespace Shop.Management.Repository.SubProductCategory
             }
         }
 
-        public override async Task<Response<SubProductCategoryDto>> GetByIdSubProductCategory(int Id)
+        public async Task<Response<SubProductCategoryDto>> GetByIdSubProductCategory(int Id)
         {
             try
             {
@@ -133,7 +133,7 @@ namespace Shop.Management.Repository.SubProductCategory
             }
         }
 
-        public override async Task<Response<string>> UpdateSubProductCategory(SubProductCategoryDto _SubProductCategoryDto, string username)
+        public async Task<Response<string>> UpdateSubProductCategory(SubProductCategoryDto _SubProductCategoryDto, string username)
         {
             Response<string> res = new();
             try
@@ -189,7 +189,7 @@ namespace Shop.Management.Repository.SubProductCategory
             }
         }
 
-        public override async Task<Response<string>> DeleteSubProductCategory(int Id, string username)
+        public async Task<Response<string>> DeleteSubProductCategory(int Id, string username)
         {
             Response<string> res = new();
             try

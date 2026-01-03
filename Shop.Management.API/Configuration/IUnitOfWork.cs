@@ -1,10 +1,11 @@
 ﻿
+using Shop.Management.Repository.UnitType;
 
 namespace Shop.Management.API.Configuration
 {
     public interface IUnitOfWork
     {
-        //IAuth Auth { get; }
+        IUnitType UnitType { get; }
 
         Task CompleteAsync();
 

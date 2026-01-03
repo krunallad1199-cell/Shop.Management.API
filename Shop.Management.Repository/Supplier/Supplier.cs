@@ -14,7 +14,7 @@ namespace Shop.Management.Repository.Supplier
             _logger = logger;
         }
 
-        public override async Task<Response<string>> SaveSupplier(SupplierDto _SupplierDto, string username)
+        public async Task<Response<string>> SaveSupplier(SupplierDto _SupplierDto, string username)
         {
             Response<string> res = new();
             try
@@ -68,7 +68,7 @@ namespace Shop.Management.Repository.Supplier
             }
         }
 
-        public override async Task<Response<List<SupplierDto>>> GetAllSupplier()
+        public async Task<Response<List<SupplierDto>>> GetAllSupplier()
         {
             try
             {
@@ -107,7 +107,7 @@ namespace Shop.Management.Repository.Supplier
             }
         }
 
-        public override async Task<Response<SupplierDto>> GetByIdSupplier(int Id)
+        public async Task<Response<SupplierDto>> GetByIdSupplier(int Id)
         {
             try
             {
@@ -142,7 +142,7 @@ namespace Shop.Management.Repository.Supplier
             }
         }
 
-        public override async Task<Response<string>> UpdateSupplier(SupplierDto _SupplierDto, string username)
+        public async Task<Response<string>> UpdateSupplier(SupplierDto _SupplierDto, string username)
         {
             Response<string> res = new();
             try
@@ -201,7 +201,7 @@ namespace Shop.Management.Repository.Supplier
             }
         }
 
-        public override async Task<Response<string>> DeleteSupplier(int Id, string username)
+        public async Task<Response<string>> DeleteSupplier(int Id, string username)
         {
             Response<string> res = new();
             try

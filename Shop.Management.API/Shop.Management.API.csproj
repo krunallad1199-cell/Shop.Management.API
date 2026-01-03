@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Shop.Management.DBContext\Shop.Management.DBContext.csproj" />
+    <ProjectReference Include="..\Shop.Management.Entity\Shop.Management.Entity.csproj" />
+    <ProjectReference Include="..\Shop.Management.Repository\Shop.Management.Repository.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 ﻿
 
 using Shop.Management.DBContext.Models;
+using Shop.Management.Repository.UnitType;
 
 namespace Shop.Management.API.Configuration
 {
@@ -10,7 +11,7 @@ namespace Shop.Management.API.Configuration
         private readonly IConfiguration _configuration;
         private readonly ILogger _logger;
 
-        //public IAuth Auth { get; private set; }
+        public IUnitType UnitType { get; private set; }
 
         public UnitOfWork(AppDbContext context, IConfiguration configuration, ILogger<UnitOfWork> logger)
         {
@@ -18,7 +19,7 @@ namespace Shop.Management.API.Configuration
             _configuration = configuration;
             _logger = logger;
 
-            //Auth = new Auth(context, configuration, _logger);
+            UnitType = new Repository.UnitType.UnitType(context, _logger);
          
         }
 

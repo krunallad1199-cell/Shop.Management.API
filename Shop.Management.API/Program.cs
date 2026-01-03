@@ -1,8 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Shop.Management.API.Configuration;
 using Shop.Management.DBContext.Models;
 using System.Text;
 
@@ -76,6 +78,13 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddAutoMapper(cfg => { cfg.AddMaps(typeof(IUnitOfWork).Assembly); });
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(UnitOfWork).Assembly));
+
+//builder.Services.AddScoped<PermissionServiceFilter>();
+//builder.Services.AddScoped<AuthActionFilter>();
 
 var app = builder.Build();
 

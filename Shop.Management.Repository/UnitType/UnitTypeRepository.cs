@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
+using Shop.Management.Entity.Comman_Respons;
+using Shop.Management.Entity.UnitType;
 
 namespace Shop.Management.Repository.UnitType
 {
@@ -12,6 +14,31 @@ namespace Shop.Management.Repository.UnitType
         {
             _context = context;
             _logger = logger;
+        }
+
+        public virtual Task<Response<string>> SaveUnitType(UnitTypeDto _unitTypeDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<List<UnitTypeDto>>> GetAllUnitType()
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<UnitTypeDto>> GetByIdUnitType(int Id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> UpdateUnitType(UnitTypeDto _unitTypeDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> DeleteUnitType(int Id, string username)
+        {
+            throw new NotImplementedException();
         }
     }
 }
