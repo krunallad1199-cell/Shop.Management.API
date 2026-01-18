@@ -1,6 +1,7 @@
 ﻿
 
 using Shop.Management.DBContext.Models;
+using Shop.Management.Repository.Category;
 using Shop.Management.Repository.UnitType;
 
 namespace Shop.Management.API.Configuration
@@ -12,6 +13,7 @@ namespace Shop.Management.API.Configuration
         private readonly ILogger _logger;
 
         public IUnitType UnitType { get; private set; }
+        public ICategory Category { get; private set; }
 
         public UnitOfWork(AppDbContext context, IConfiguration configuration, ILogger<UnitOfWork> logger)
         {
@@ -20,6 +22,7 @@ namespace Shop.Management.API.Configuration
             _logger = logger;
 
             UnitType = new Repository.UnitType.UnitType(context, _logger);
+            Category = new Repository.Category.Category(context, _logger);
          
         }
 

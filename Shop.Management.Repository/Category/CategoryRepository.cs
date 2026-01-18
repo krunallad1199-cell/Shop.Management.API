@@ -1,6 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
+using Shop.Management.Entity.Category;
+using Shop.Management.Entity.Comman_Respons;
 
 namespace Shop.Management.Repository.Category
 {
@@ -15,10 +16,29 @@ namespace Shop.Management.Repository.Category
             _logger = logger;
         }
 
-        //public virtual Task<Response<string>> SaveCollector(CollectorData idata, string username)
-        //{
-        //    throw new NotImplementedException();
-        //}
+        public virtual Task<Response<string>> SaveCategory(CategoryDto _unitTypeDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<List<CategoryDto>>> GetAllActiveCategories()
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<CategoryDto>> GetCategoryById(int CategoryId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> UpdateCategory(CategoryDto _categoryDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual Task<Response<string>> DeleteCategory(int CategoryId, string username)
+        {
+            throw new NotImplementedException();
+        }
     }
     
 }

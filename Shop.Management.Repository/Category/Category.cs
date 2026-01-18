@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
+using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.Category;
 
 namespace Shop.Management.Repository.Category
@@ -9,302 +9,211 @@ namespace Shop.Management.Repository.Category
     public class Category : CategoryRepository<CategoryDto>, ICategory
     {
         private readonly ILogger _logger;
-        public Category(AppDbContext context, ILogger logger) : base(context, logger) 
+        public Category(AppDbContext context, ILogger logger) : base(context, logger)
         {
             _logger = logger;
         }
 
-        //public override async Task<Response<string>> SaveCollector(CollectorData _collectorData, string username)
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "Started SaveCollector "+ _collectorData.ToString() + "", DateTime.Now);
-        //    Response<string> res = new();
-        //    try
-        //    {
-        //        if (_collectorData == null)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "Please Enter Collector details";
-        //            return res;
-        //        }
 
-        //        var collectorExists = await _context.CollectorMasters.Where(x => x.CollectorName == _collectorData.collectorName).Select(x => x).FirstOrDefaultAsync();
-        //        if (collectorExists != null)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "Collector Name already exists !!";
-        //            return res;
-        //        }
+        public override async Task<Response<string>> SaveCategory(CategoryDto _categoryDto, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (_categoryDto == null)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please Enter UnitType details";
+                    return res;
+                }
 
-        //        //if (String.IsNullOrEmpty(_collectorData.createdBy))
-        //        //    _collectorData.createdBy = username;
+                var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                if (unitTypeExists != null)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Unit Name already exists !!";
+                    return res;
+                }
 
-        //        CollectorMaster data = new()
-        //        {
-        //            CollectorName = _collectorData.collectorName,
-        //            CollectorIp = _collectorData.collectorIp,
-        //            DomainName = _collectorData.domainName,
-        //            UserName = _collectorData.userName,
-        //            Password = _collectorData.password.Encrypt(),
-        //            IsEnabled = _collectorData.isEnabled,
-        //            CreatedBy = username,
-        //            CreatedAt = DateTime.Now,
-        //            Isdeleted = false,
-        //        };
+                DBContext.Models.UnitType data = new()
+                {
+                    Name = _categoryDto.CategoryName,
+                    //Description = _categoryDto.description,
+                };
 
-        //        await _context.CollectorMasters.AddAsync(data);
-        //        _context.SaveChanges();
+                _context.UnitTypes.Add(data);
+                _context.SaveChanges();
 
-        //        res.isSuccess = true;
-        //        res.code = "Success";
-        //        res.message = "Collector Saved Successfully!";
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = "UnitType Saved Successfully!";
 
-        //        _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "Ended SaveCollector " + res.ToString() + "", DateTime.Now);
-        //        return res;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        res.isSuccess = false;
-        //        res.code = "Error";
-        //        res.message = ex.Message;
-        //        return res;
-        //    }
-        //}
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
 
-        //public override async Task<Response<List<CollectorData>>> GetAllActiveCollector()
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "GetAllActiveCollector", DateTime.Now);
-        //    try
-        //    {
-        //        List<CollectorMaster> List = await _context.CollectorMasters.Where(x => (x.Isdeleted == false || x.Isdeleted == null) && x.IsEnabled == true).Select(cm => cm).ToListAsync();
-        //        List<CollectorData> data = new();
+        public override async Task<Response<List<CategoryDto>>> GetAllActiveCategories()
+        {
+            try
+            {
+                List<DBContext.Models.Category> List = await _context.Categories.Select(cm => cm).ToListAsync();
+                List<CategoryDto> data = List.Select(item => new CategoryDto()
+                {
+                    CategoryId = item.CategoryId,
+                    CategoryName = item.CategoryName,
+                    //description = item.de,
+                }).ToList();
 
-        //        //var data = await (from cm in _context.CollectorMasters select cm ).ToList().FirstOrDefaultAsync();
+                if (data.Count > 0)
+                    return new Response<List<CategoryDto>>
+                    {
+                        isSuccess = true,
+                        code = "Success",
+                        data = data
+                    };
 
-        //        foreach (var item in List)
-        //        {
-        //            CollectorData CD = new()
-        //            {
-        //                collectorId = item.CollectorId,
-        //                collectorName = item.CollectorName,
-        //                collectorIp = item.CollectorIp,
-        //                domainName = item.DomainName,
-        //                userName = item.UserName,
-        //                password = item.Password.Decrypt(),
-        //                isEnabled = item.IsEnabled,
-        //                isDeleted = item.Isdeleted,
-        //                createdBy = item.CreatedBy,
-        //                updatedBy = item.UpdatedBy,
-        //            };
-        //            data.Add(CD);
-        //        }
+                return new Response<List<CategoryDto>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
 
-        //        if (List.Count > 0)
-        //            return new Response<List<CollectorData>>
-        //            {
-        //                isSuccess = true,
-        //                code = "Success",
-        //                data = new List<CollectorData>(data)
-        //            };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                return new Response<List<CategoryDto>> { isSuccess = false, code = "Error", message = ex.Message };
+            }
+        }
 
-        //        return new Response<List<CollectorData>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+        public override async Task<Response<CategoryDto>> GetCategoryById(int Id)
+        {
+            try
+            {
+                DBContext.Models.UnitType? Unit = await _context.UnitTypes.Where(x => x.UnitTypeId == Id).Select(x => x).FirstOrDefaultAsync();
 
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        return new Response<List<CollectorData>> { isSuccess = false, code = "Error", message = ex.Message };
-        //    }
-        //}
+                if (Unit != null)
+                {
+                    CategoryDto CD = new()
+                    {
+                        CategoryId = Unit.UnitTypeId,
+                        CategoryName = Unit.Name,
+                       // description = Unit.Description,
+                    };
+                    return new Response<CategoryDto> { isSuccess = true, code = "Success", data = CD };
+                }
 
-        //public override async Task<Response<List<CollectorData>>> GetAllCollector()
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "GetAllCollector", DateTime.Now);
-        //    try
-        //    {
-        //        List<CollectorMaster> List = await _context.CollectorMasters.Select(cm => cm).ToListAsync();
-        //        List<CollectorData> data = new();
+                return new Response<CategoryDto> { isSuccess = false, code = "Error", message = "Please Enter Valid ID !!" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                return new Response<CategoryDto> { isSuccess = false, code = "Error", message = ex.Message };
+            }
+        }
 
-        //        foreach (var item in List)
-        //        {
-        //            CollectorData CD = new()
-        //            {
-        //                collectorId = item.CollectorId,
-        //                collectorName = item.CollectorName,
-        //                collectorIp = item.CollectorIp,
-        //                domainName = item.DomainName,
-        //                userName = item.UserName,
-        //                password = item.Password.Decrypt(),
-        //                isEnabled = item.IsEnabled,
-        //                isDeleted = item.Isdeleted,
-        //                createdBy = item.CreatedBy,
-        //                updatedBy = item.UpdatedBy,
-        //                deletedBy = item.DeletedBy
-        //            };
-        //            data.Add(CD);
-        //        }
+        public override async Task<Response<string>> UpdateCategory(CategoryDto _categoryDto, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (_categoryDto == null)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please Enter UnitType details";
+                    return res;
+                }
 
-        //        if (List.Count > 0)
-        //            return new Response<List<CollectorData>>
-        //            {
-        //                isSuccess = true,
-        //                code = "Success",
-        //                data = new List<CollectorData>(data)
-        //            };
+                DBContext.Models.UnitType? CM = await _context.UnitTypes.Where(x => x.UnitTypeId == _categoryDto.CategoryId).Select(x => x).FirstOrDefaultAsync();
 
-        //        return new Response<List<CollectorData>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+                if (CM == null)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please Enter Valid UnitTypeId ID";
+                }
+                else
+                {
+                    var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                    if (unitTypeExists != null && unitTypeExists.UnitTypeId != CM.UnitTypeId)
+                    {
+                        res.isSuccess = false;
+                        res.code = "Error";
+                        res.message = "Unit Name already exists !!";
+                        return res;
+                    }
 
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        return new Response<List<CollectorData>> { isSuccess = false, code = "Error", message = ex.Message };
-        //    }
-        //}
+                    CM.Name = _categoryDto.CategoryName;
+                   // CM.Description = _categoryDto.description;
+                    _context.SaveChanges();
+                }
 
-        //public override async Task<Response<CollectorData>> GetByIdCollector(int collectorId)
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime} ID="+ collectorId + "", "GetByIdCollector", DateTime.Now);
-        //    try
-        //    {
-        //        CollectorMaster? Collector = await _context.CollectorMasters.Where(x => x.CollectorId == collectorId).Select(x => x).FirstOrDefaultAsync();
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = "UnitType Updated Successfully!";
 
-        //        if (Collector != null)
-        //        {
-        //            CollectorData CD = new()
-        //            {
-        //                collectorId = Collector.CollectorId,
-        //                collectorName = Collector.CollectorName,
-        //                collectorIp = Collector.CollectorIp,
-        //                domainName = Collector.DomainName,
-        //                userName = Collector.UserName,
-        //                password = Collector.Password.Decrypt(),
-        //                isEnabled = Collector.IsEnabled,
-        //                isDeleted = Collector.Isdeleted,
-        //                createdBy = Collector.CreatedBy,
-        //                updatedBy = Collector.UpdatedBy,
-        //                deletedBy = Collector.DeletedBy
-        //            };
-        //            return new Response<CollectorData> { isSuccess = true, code = "Success", data = CD };
-        //        }
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
 
-        //        return new Response<CollectorData> { isSuccess = false, code = "Error", message = "Please Enter Valid Collector ID !!" };
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        return new Response<CollectorData> { isSuccess = false, code = "Error", message = ex.Message };
-        //    }
-        //}
+        public override async Task<Response<string>> DeleteCategory(int Id, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (Id == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please Enter Valid UnitType ID";
+                    return res;
+                }
 
-        //public override async Task<Response<string>> UpdateCollector(CollectorData _collectorData, string username)
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "Started UpdateCollector " + _collectorData.ToString() + "", DateTime.Now);
-        //    Response<string> res = new();
-        //    try
-        //    {
-        //        if (_collectorData == null)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "Please Enter Collector details";
-        //            return res;
-        //        }
+                DBContext.Models.UnitType? CM = await _context.UnitTypes.Where(x => x.UnitTypeId == Id).Select(x => x).FirstOrDefaultAsync();
 
-        //        CollectorMaster? CM = await _context.CollectorMasters.Where(x => x.CollectorId == _collectorData.collectorId && x.Isdeleted==false && x.IsEnabled==true).Select(x => x).FirstOrDefaultAsync();
+                if (CM == null)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "This UnitType Not Available";
+                    return res;
+                }
+                else
+                {
+                    _context.UnitTypes.Remove(CM);
+                    _context.SaveChanges();
+                }
 
-        //        //if (String.IsNullOrEmpty(_collectorData.updatedBy))
-        //        //    _collectorData.updatedBy = username;
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = "UnitType Deleted Successfully!";
 
-        //        if (CM == null)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "Please Enter Valid Collector ID";
-        //        }
-        //        else
-        //        {
-        //            CM.CollectorName = _collectorData.collectorName;
-        //            CM.CollectorIp = _collectorData.collectorIp;
-        //            CM.DomainName = _collectorData.domainName;
-        //            CM.UserName = _collectorData.userName;
-        //            CM.Password = _collectorData.password.Encrypt();
-        //            CM.IsEnabled = _collectorData.isEnabled;
-        //            CM.UpdatedBy = username;
-        //            CM.UpdatedAt = DateTime.Now;
-        //            _context.SaveChanges();
-        //        }
-
-        //        res.isSuccess = true;
-        //        res.code = "Success";
-        //        res.message = "Collector Updated Successfully!";
-
-        //        _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "Ended SaveCollector " + res.ToString() + "", DateTime.Now);
-        //        return res;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        res.isSuccess = false;
-        //        res.code = "Error";
-        //        res.message = ex.Message;
-        //        return res;
-        //    }
-        //}
-
-        //public override async Task<Response<string>> DeleteCollector(int collectorId, string username)
-        //{
-        //    _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime}", "DeleteCollector ID=" + collectorId + "", DateTime.Now);
-        //    Response<string> res = new();
-        //    try
-        //    {
-        //        if (collectorId == 0)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "Please Enter Valid Collector ID";
-        //            return res;
-        //        }
-
-        //        CollectorMaster? CM = await _context.CollectorMasters.Where(x => x.CollectorId == collectorId).Select(x => x).FirstOrDefaultAsync();
-
-        //        //if (String.IsNullOrEmpty(CM.DeletedBy))
-        //        //    CM.DeletedBy = username;
-
-        //        if (CM == null)
-        //        {
-        //            res.isSuccess = false;
-        //            res.code = "Error";
-        //            res.message = "This Collector Not Available";
-        //            return res;
-        //        }
-        //        else
-        //        {
-        //            CM.Isdeleted = true;
-        //            CM.IsEnabled = false;
-        //            CM.DeletedBy = username;
-        //            CM.DeletedAt = DateTime.Now;
-        //            _context.SaveChanges();
-        //        }
-
-        //        res.isSuccess = true;
-        //        res.code = "Success";
-        //        res.message = "Collector Deleted Successfully!";
-
-        //        _logger.LogInformation("Scheduler {BusinessLayerEvent} at {dateTime} " + res.ToString() + "", "DeleteCollector", DateTime.Now);
-        //        return res;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex.Message + " \n" + ex.StackTrace);
-        //        res.isSuccess = false;
-        //        res.code = "Error";
-        //        res.message = ex.Message;
-        //        return res;
-        //    }
-        //}
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
 
     }
 }
