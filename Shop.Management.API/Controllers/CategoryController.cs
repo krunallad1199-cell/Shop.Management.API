@@ -1,10 +1,9 @@
 ﻿using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Shop.Management.API.Configuration.CategoryHandler;
+using Shop.Management.API.Configuration.CategoryHendler;
 using Shop.Management.Entity.Category;
-using Shop.Management.Repository.Category;
-using System.Security.Claims;
+
 
 namespace Shop.Management.API.Controllers
 {
@@ -21,14 +20,12 @@ namespace Shop.Management.API.Controllers
             _mapper = mapper;
         }
 
-        private string GetCurrentUsername() =>
-            User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)?.Value ?? "System";
+        
 
         [HttpPost("Save")]
         public async Task<IActionResult> SaveCategory([FromBody] CategoryDto categoryData)
         {
-            var username = GetCurrentUsername();
-            // Changed to 'Command' since it changes state
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
             var response = await _mediator.Send(new SaveCategoryQuery(categoryData, username));
             return Ok(response);
         }
@@ -58,7 +55,7 @@ namespace Shop.Management.API.Controllers
         [HttpPost("Update")]
         public async Task<IActionResult> UpdateCategory([FromBody] CategoryDto categoryData)
         {
-            var username = GetCurrentUsername();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
             var response = await _mediator.Send(new UpdateCategoryQuery(categoryData, username));
             return Ok(response);
         }
@@ -66,7 +63,7 @@ namespace Shop.Management.API.Controllers
         [HttpDelete("Delete/{id}")] 
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            var username = GetCurrentUsername();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
             var response = await _mediator.Send(new DeleteCategoryQuery(id, username));
             return Ok(response);
         }

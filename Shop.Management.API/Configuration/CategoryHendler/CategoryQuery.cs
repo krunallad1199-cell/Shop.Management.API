@@ -1,10 +1,10 @@
 ﻿using MediatR;
 using Shop.Management.Entity.Category;
 using Shop.Management.Entity.Comman_Respons;
-using Shop.Management.Repository.Category;
 
 
-namespace Shop.Management.API.Configuration.CategoryHandler
+
+namespace Shop.Management.API.Configuration.CategoryHendler
 {
     public record class SaveCategoryQuery(CategoryDto CategoryData, string Username) : IRequest<Response<string>>;
 

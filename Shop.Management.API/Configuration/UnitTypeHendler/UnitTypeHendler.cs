@@ -4,12 +4,12 @@ using Shop.Management.Entity.UnitType;
 
 namespace Shop.Management.API.Configuration.UnitTypeHendler
 {
-    public class UnitTypeHendler : IRequestHandler<SaveUnitTypeQuery, Response<string>>, IRequestHandler<GetAllUnitTypeQuery, Response<List<UnitTypeDto>>>, IRequestHandler<GetByIdUnitTypeQuery, Response<UnitTypeDto>>,
+    public class SupplierHendler : IRequestHandler<SaveUnitTypeQuery, Response<string>>, IRequestHandler<GetAllUnitTypeQuery, Response<List<UnitTypeDto>>>, IRequestHandler<GetByIdUnitTypeQuery, Response<UnitTypeDto>>,
          IRequestHandler<UpdateUnitTypeQuery, Response<string>>, IRequestHandler<DeleteUnitTypeQuery, Response<string>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public UnitTypeHendler(IUnitOfWork unitOfWork)
+        public SupplierHendler(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }

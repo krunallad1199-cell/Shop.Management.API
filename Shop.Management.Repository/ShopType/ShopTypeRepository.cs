@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
+using Shop.Management.Entity.Comman_Respons;
+using Shop.Management.Entity.ShopType;
 
 namespace Shop.Management.Repository.ShopType
 {
@@ -12,6 +14,31 @@ namespace Shop.Management.Repository.ShopType
         {
             _context = context;
             _logger = logger;
+        }
+
+        public virtual Task<Response<string>> SaveShopType(ShopTypeDto _shopTypeDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<List<ShopTypeDto>>> GetAllShopType()
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<ShopTypeDto>> GetShopTypeById(int Id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> UpdateShopType(ShopTypeDto _shopTypeDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> DeleteShopType(int Id, string username)
+        {
+            throw new NotImplementedException();
         }
     }
 }

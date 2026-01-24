@@ -11,6 +11,6 @@ namespace Shop.Management.Repository.Category
         Task<Response<List<CategoryDto>>> GetAllActiveCategories();
         Task<Response<CategoryDto>> GetCategoryById(int Id1);
         Task<Response<string>> UpdateCategory(CategoryDto _categoryDto, string username);
-        Task<Response<string>> DeleteCategory(int collectorId,string username);
+        Task<Response<string>> DeleteCategory(int categoryId,string username);
     }
 }

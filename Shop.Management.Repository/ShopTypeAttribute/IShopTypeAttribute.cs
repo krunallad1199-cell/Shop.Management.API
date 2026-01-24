@@ -1,10 +1,12 @@
-﻿using Shop.Management.Entity.ShopTypeAttribute;
-using Shop.Management.Entity.SubProductCategory;
-using Shop.Management.Repository.ShopType;
+﻿
+using Shop.Management.Repository.ShopTypeAttribute;
 
-namespace Shop.Management.Repository.ShopTypeAttribute
+
+namespace Shop.Management.Repository.ShopTypeAttributeAttribute
 {
-    public interface IShopTypeAttribute : IShopTypeAttributeRepository<ShopTypeAttributeDto>
+    public interface IShopTypeAttributeRepository<T> where T : class
     {
+
     }
+
 }

@@ -24,31 +24,30 @@ namespace Shop.Management.Repository.Category
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter UnitType details";
+                    res.message = "Please Enter Categoreis details";
                     return res;
                 }
 
-                var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
-                if (unitTypeExists != null)
+                var categoreisExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                if (categoreisExists != null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Unit Name already exists !!";
+                    res.message = "Category Name already exists !!";
                     return res;
                 }
 
-                DBContext.Models.UnitType data = new()
+                DBContext.Models.Category categorydata = new()
                 {
-                    Name = _categoryDto.CategoryName,
-                    //Description = _categoryDto.description,
+                    CategoryName = _categoryDto.CategoryName,
                 };
 
-                _context.UnitTypes.Add(data);
+                _context.Categories.Add(categorydata);
                 _context.SaveChanges();
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "UnitType Saved Successfully!";
+                res.message = "Category Saved Successfully!";
 
                 return res;
             }
@@ -96,15 +95,15 @@ namespace Shop.Management.Repository.Category
         {
             try
             {
-                DBContext.Models.UnitType? Unit = await _context.UnitTypes.Where(x => x.UnitTypeId == Id).Select(x => x).FirstOrDefaultAsync();
+                DBContext.Models.Category? category = await _context.Categories.Where(x => x.CategoryId == Id).Select(x => x).FirstOrDefaultAsync();
 
-                if (Unit != null)
+                if (category != null)
                 {
                     CategoryDto CD = new()
                     {
-                        CategoryId = Unit.UnitTypeId,
-                        CategoryName = Unit.Name,
-                       // description = Unit.Description,
+                        CategoryId = category.CategoryId,
+                        CategoryName = category.CategoryName,
+                       
                     };
                     return new Response<CategoryDto> { isSuccess = true, code = "Success", data = CD };
                 }
@@ -127,37 +126,37 @@ namespace Shop.Management.Repository.Category
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter UnitType details";
+                    res.message = "Please Enter Category details";
                     return res;
                 }
 
-                DBContext.Models.UnitType? CM = await _context.UnitTypes.Where(x => x.UnitTypeId == _categoryDto.CategoryId).Select(x => x).FirstOrDefaultAsync();
+                DBContext.Models.Category? CM = await _context.Categories.Where(x => x.CategoryId == _categoryDto.CategoryId).Select(x => x).FirstOrDefaultAsync();
 
                 if (CM == null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter Valid UnitTypeId ID";
+                    res.message = "Please Enter Valid Category ID";
                 }
                 else
                 {
-                    var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
-                    if (unitTypeExists != null && unitTypeExists.UnitTypeId != CM.UnitTypeId)
+                    var categoryExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                    if (categoryExists != null && categoryExists.CategoryId != CM.CategoryId)
                     {
                         res.isSuccess = false;
                         res.code = "Error";
-                        res.message = "Unit Name already exists !!";
+                        res.message = "Category Name already exists !!";
                         return res;
                     }
 
-                    CM.Name = _categoryDto.CategoryName;
+                    CM.CategoryName = _categoryDto.CategoryName;
                    // CM.Description = _categoryDto.description;
                     _context.SaveChanges();
                 }
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "UnitType Updated Successfully!";
+                res.message = "Category Updated Successfully!";
 
                 return res;
             }
@@ -180,28 +179,28 @@ namespace Shop.Management.Repository.Category
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter Valid UnitType ID";
+                    res.message = "Please Enter Valid Category ID";
                     return res;
                 }
 
-                DBContext.Models.UnitType? CM = await _context.UnitTypes.Where(x => x.UnitTypeId == Id).Select(x => x).FirstOrDefaultAsync();
+                DBContext.Models.Category? CM = await _context.Categories.Where(x => x.CategoryId == Id).Select(x => x).FirstOrDefaultAsync();
 
                 if (CM == null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "This UnitType Not Available";
+                    res.message = "This Category Not Available";
                     return res;
                 }
                 else
                 {
-                    _context.UnitTypes.Remove(CM);
+                    _context.Categories.Remove(CM);
                     _context.SaveChanges();
                 }
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "UnitType Deleted Successfully!";
+                res.message = "Category Deleted Successfully!";
 
                 return res;
             }

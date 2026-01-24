@@ -1,6 +1,5 @@
 ﻿using Shop.Management.Entity.SubProductCategory;
-using Shop.Management.Entity.Supplier;
-using Shop.Management.Repository.ShopTypeAttribute;
+using Shop.Management.Repository.SubProductSubProductCategory;
 
 namespace Shop.Management.Repository.SubProductCategory
 {

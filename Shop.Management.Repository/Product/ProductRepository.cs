@@ -1,10 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Shop.Management.Entity.Comman_Respons;
+using Shop.Management.Entity.Product;
+
 
 namespace Shop.Management.Repository.Product
 {
@@ -17,6 +15,30 @@ namespace Shop.Management.Repository.Product
         {
             _context = context;
             _logger = logger;
+        }
+
+        public virtual Task<Response<string>> SaveProduct(ProductDto _productDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<List<ProductDto>>> GetAllActiveProducts()
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<ProductDto>> GetProductById(int productId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> UpdateProduct(ProductDto _productDto, string username)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual Task<Response<string>> DeleteProduct(int productId, string username)
+        {
+            throw new NotImplementedException();
         }
     }
 }

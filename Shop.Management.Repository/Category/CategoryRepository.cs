@@ -16,7 +16,7 @@ namespace Shop.Management.Repository.Category
             _logger = logger;
         }
 
-        public virtual Task<Response<string>> SaveCategory(CategoryDto _unitTypeDto, string username)
+        public virtual Task<Response<string>> SaveCategory(CategoryDto _categoryTypeDto, string username)
         {
             throw new NotImplementedException();
         }

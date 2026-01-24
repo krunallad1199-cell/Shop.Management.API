@@ -98,7 +98,7 @@ namespace SyncWare.Config.API.Filters
                             context.ActionArguments[parameter] = jObject;
 
                         }
-                        catch (Exception ex)
+                        catch (Exception )
                         {
 
                         }

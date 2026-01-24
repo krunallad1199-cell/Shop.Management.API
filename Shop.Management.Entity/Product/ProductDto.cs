@@ -28,5 +28,6 @@ namespace Shop.Management.Entity.Product
         public DateTime? updateDate { get; set; }
         public string? deletedBy { get; set; }
         public DateTime? deletedDate { get; set; }
+     
     }
 }
