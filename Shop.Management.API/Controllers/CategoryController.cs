@@ -22,7 +22,7 @@ namespace Shop.Management.API.Controllers
 
         
 
-        [HttpPost("Save")]
+        [HttpPost("SaveCategory")]
         public async Task<IActionResult> SaveCategory([FromBody] CategoryDto categoryData)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
@@ -30,7 +30,7 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
-        [HttpGet("GetAllActive")]
+        [HttpGet("GetAllActiveCategories")]
         public async Task<IActionResult> GetAllActiveCategories()
         {
             var response = await _mediator.Send(new GetAllActiveCategoriesQuery());
@@ -44,7 +44,7 @@ namespace Shop.Management.API.Controllers
         //    return Ok(response);
         //}
 
-        [HttpGet("GetById/{id}")]
+        [HttpGet("GetCategoryById/{id}")]
         public async Task<IActionResult> GetCategoryById(int id)
         {
             var response = await _mediator.Send(new GetCategoryByIdQuery(id));
@@ -52,7 +52,7 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
-        [HttpPost("Update")]
+        [HttpPost("UpdateCategory")]
         public async Task<IActionResult> UpdateCategory([FromBody] CategoryDto categoryData)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
@@ -60,7 +60,7 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
-        [HttpDelete("Delete/{id}")] 
+        [HttpDelete("DeleteCategory/{id}")] 
         public async Task<IActionResult> DeleteCategory(int id)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();

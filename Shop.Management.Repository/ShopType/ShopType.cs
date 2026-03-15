@@ -71,6 +71,13 @@ namespace Shop.Management.Repository.ShopType
                 {
                     shopTypeId = item.ShopTypeId,
                     name = item.Name,
+                    createdBy = item.CreatedBy,
+                    createdDate = item.CreatedDate,
+                    deletedBy = item.DeletedBy,
+                    deletedDate = item.DeletedDate,
+                    isDeleted = item.IsDeleted,
+                    updateBy = item.UpdateBy,
+                    updateDate = item.UpdateDate,
                 }).ToList();
 
                 if (data.Count > 0)
@@ -103,6 +110,13 @@ namespace Shop.Management.Repository.ShopType
                     {
                         shopTypeId = Unit.ShopTypeId,
                         name = Unit.Name,
+                        createdBy = Unit.CreatedBy,
+                        createdDate = Unit.CreatedDate,
+                        deletedBy = Unit.DeletedBy,
+                        deletedDate = Unit.DeletedDate,
+                        isDeleted = Unit.IsDeleted,
+                        updateBy = Unit.UpdateBy,
+                        updateDate = Unit.UpdateDate,
                     };
                     return new Response<ShopTypeDto> { isSuccess = true, code = "Success", data = CD };
                 }

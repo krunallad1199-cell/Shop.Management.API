@@ -1,5 +1,4 @@
-﻿
-using Shop.Management.Entity.Category;
+﻿using Shop.Management.Entity.Category;
 using Shop.Management.Entity.Comman_Respons;
 
 namespace Shop.Management.Repository.Category

@@ -70,6 +70,17 @@ namespace Shop.Management.Repository.Category
                 {
                     CategoryId = item.CategoryId,
                     CategoryName = item.CategoryName,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                    DeletedBy = item.DeletedBy,
+                    DeletedDate = item.DeletedDate,
+                    IsActive = item.IsDeleted,
+                    IsDeleted = item.IsDeleted,
+                    ParentId = item.ParentId,
+                    ShopTypeId = item.ShopTypeId,
+                    SortOrder = item.SortOrder,
+                    UpdateBy = item.UpdateBy,
+                    UpdateDate = item.UpdateDate,
                     //description = item.de,
                 }).ToList();
 

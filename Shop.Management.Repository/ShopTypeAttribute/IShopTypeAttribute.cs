@@ -1,12 +1,13 @@
-﻿
-using Shop.Management.Repository.ShopTypeAttribute;
+﻿using Shop.Management.Entity.ShopTypeAttribute;
 
 
-namespace Shop.Management.Repository.ShopTypeAttributeAttribute
+namespace Shop.Management.Repository.ShopTypeAttribute
 {
-    public interface IShopTypeAttributeRepository<T> where T : class
+    public interface IShopTypeAttribute : IShopTypeAttributeRepository<ShopTypeAttributeDto>
     {
 
     }
-
 }
+  
+
+

@@ -1,5 +1,4 @@
-﻿
-using Shop.Management.Entity.SubProductCategory;
+﻿using Shop.Management.Entity.SubProductCategory;
 using Shop.Management.Entity.Comman_Respons;
 
 

@@ -33,7 +33,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Unit Name already exists !!";
+                    res.message = "Product Attribute  already exists !!";
                     return res;
                 }
 
@@ -47,7 +47,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "ProductAttributeValue Saved Successfully!";
+                res.message = "Product Attribute  Saved Successfully!";
 
                 return res;
             }
@@ -69,6 +69,12 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 List<ProductAttributeValueDto> data = List.Select(item => new ProductAttributeValueDto()
                 {
                     id = item.Id,
+                    attributeId = item.AttributeId,
+                    productId = item.ProductId,
+                    valueBool= item.ValueBool,
+                    valueString= item.ValueString,
+                    valueDate= item.ValueDate,
+                    valueNumber= item.ValueNumber,
                 }).ToList();
 
                 if (data.Count > 0)
@@ -93,13 +99,19 @@ namespace Shop.Management.Repository.ProductAttributeValue
         {
             try
             {
-                DBContext.Models.ProductAttributeValue? Unit = await _context.ProductAttributeValues.Where(x => x.Id == Id).Select(x => x).FirstOrDefaultAsync();
+                DBContext.Models.ProductAttributeValue? productAttributeValue = await _context.ProductAttributeValues.Where(x => x.Id == Id).Select(x => x).FirstOrDefaultAsync();
 
-                if (Unit != null)
+                if (productAttributeValue != null)
                 {
                     ProductAttributeValueDto CD = new()
                     {
-                        id = Unit.Id,
+                        id = productAttributeValue.Id,
+                        attributeId = productAttributeValue.AttributeId,
+                        productId = productAttributeValue.ProductId,
+                        valueBool = productAttributeValue.ValueBool,
+                        valueString = productAttributeValue.ValueString,
+                        valueDate = productAttributeValue.ValueDate,
+                        valueNumber = productAttributeValue.ValueNumber,
                     };
                     return new Response<ProductAttributeValueDto> { isSuccess = true, code = "Success", data = CD };
                 }
@@ -122,7 +134,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter ProductAttributeValue details";
+                    res.message = "Please Enter Product Attribute  details";
                     return res;
                 }
 
@@ -132,7 +144,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter Valid ProductAttributeValueId ID";
+                    res.message = "Please Enter Valid Product Attribute  ID";
                 }
                 else
                 {
@@ -141,7 +153,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                     {
                         res.isSuccess = false;
                         res.code = "Error";
-                        res.message = "Unit Name already exists !!";
+                        res.message = "Product Attribute already exists !!";
                         return res;
                     }
 
@@ -151,7 +163,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "ProductAttributeValue Updated Successfully!";
+                res.message = "Product Attribute  Updated Successfully!";
 
                 return res;
             }
@@ -174,7 +186,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter Valid ProductAttributeValue ID";
+                    res.message = "Please Enter Valid Product Attribute  ID";
                     return res;
                 }
 
@@ -184,7 +196,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "This ProductAttributeValue Not Available";
+                    res.message = "This Product Attribute  Not Available";
                     return res;
                 }
                 else
@@ -195,7 +207,7 @@ namespace Shop.Management.Repository.ProductAttributeValue
 
                 res.isSuccess = true;
                 res.code = "Success";
-                res.message = "ProductAttributeValue Deleted Successfully!";
+                res.message = "Product Attribute  Deleted Successfully!";
 
                 return res;
             }

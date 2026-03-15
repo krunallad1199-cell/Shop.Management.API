@@ -1,5 +1,4 @@
-﻿
-using Shop.Management.Entity.Comman_Respons;
+﻿using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.ShopTypeAttribute;
 
 namespace Shop.Management.Repository.ShopTypeAttribute

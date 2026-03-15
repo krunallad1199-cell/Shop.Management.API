@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using MediatR;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.Entity.Product;
 using Shop.Management.API.Configuration.ProductHendler;
@@ -21,7 +20,7 @@ namespace Shop.Management.API.Controllers
 
         
 
-        [HttpPost("Save")]
+        [HttpPost("SaveProduct")]
         public async Task<IActionResult> SaveProduct([FromBody] ProductDto productData)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
@@ -43,7 +42,7 @@ namespace Shop.Management.API.Controllers
         //    return Ok(response);
         //}
 
-        [HttpGet("GetById/{id}")]
+        [HttpGet("GetProductById/{id}")]
         public async Task<IActionResult> GetProductById(int id)
         {
             var response = await _mediator.Send(new GetByIdProductQuery(id));
@@ -51,7 +50,7 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
-        [HttpPost("Update")]
+        [HttpPost("UpdateProduct")]
         public async Task<IActionResult> UpdateProduct([FromBody] ProductDto productData)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
@@ -59,7 +58,7 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
-        [HttpDelete("Delete/{id}")]
+        [HttpDelete("DeleteProduct/{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
             var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();

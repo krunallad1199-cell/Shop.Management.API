@@ -1,6 +1,5 @@
-﻿using Azure;
-using Shop.Management.Entity.Category;
-using Shop.Management.Entity.UnitType;
+﻿using Shop.Management.Entity.Category;
+
 
 namespace Shop.Management.Repository.Category
 {

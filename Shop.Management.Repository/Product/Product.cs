@@ -1,14 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
-using Shop.Management.Entity.Category;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.Product;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Shop.Management.Repository.Product
 {
@@ -76,6 +71,23 @@ namespace Shop.Management.Repository.Product
                 {
                     productId = item.ProductId,
                     productName = item.ProductName,
+                    sellingPrice = item.SellingPrice,
+                    stockQty = item.StockQty,
+                    stockUnitCount = item.StockUnitCount,
+                    subCategoryId = item.SubCategoryId,
+                    supplierId = item.SupplierId,
+                    costPrice = item.CostPrice,
+                    isActive = item.IsActive,
+                    isDeleted = item.IsDeleted,
+                    reorderLevel = item.ReorderLevel,
+                    unitTypeId = item.UnitTypeId,
+                    createdDate = item.CreatedDate,
+                    createdBy = item.CreatedBy,
+                    updateDate = item.UpdateDate,
+                    updateBy = item.UpdateBy,
+                    deletedDate = item.DeletedDate,
+                    deletedBy = item.DeletedBy,
+
                     //description = item.de,
                 }).ToList();
 
@@ -109,6 +121,22 @@ namespace Shop.Management.Repository.Product
                     {
                         productId = Products.ProductId,
                         productName = Products.ProductName,
+                        sellingPrice = Products.SellingPrice,
+                        stockQty = Products.StockQty,
+                        stockUnitCount = Products.StockUnitCount,
+                        subCategoryId = Products.SubCategoryId,
+                        supplierId = Products.SupplierId,
+                        costPrice = Products.CostPrice,
+                        isActive = Products.IsActive,
+                        isDeleted = Products.IsDeleted,
+                        reorderLevel = Products.ReorderLevel,
+                        unitTypeId = Products.UnitTypeId,
+                        createdDate = Products.CreatedDate,
+                        createdBy = Products.CreatedBy,
+                        updateDate = Products.UpdateDate,
+                        updateBy = Products.UpdateBy,
+                        deletedDate = Products.DeletedDate,
+                        deletedBy = Products.DeletedBy,
                     };
                     return new Response<ProductDto> { isSuccess = true, code = "Success", data = CD };
                 }

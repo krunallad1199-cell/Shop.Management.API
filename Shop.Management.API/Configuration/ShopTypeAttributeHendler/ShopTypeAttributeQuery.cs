@@ -1,9 +1,9 @@
 ﻿using MediatR;
 using Shop.Management.Entity.Comman_Respons;
-using Shop.Management.Entity.Shop;
 using Shop.Management.Entity.ShopTypeAttribute;
 
-namespace Shop.Management.API.Configuration.ShopHendler
+
+namespace Shop.Management.API.Configuration.ShopTypeAttributeHendler
 {
     public record class SaveShopTypeAttributeQuery(ShopTypeAttributeDto _shopTypeAttributeDto, string username) : IRequest<Response<string>>;
     public record class GetAllShopTypeAttributeQuery() : IRequest<Response<List<ShopTypeAttributeDto>>>;

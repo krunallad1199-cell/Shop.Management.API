@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-
-using Shop.Management.Entity.Comman_Respons;
+﻿using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.ShopType;
 
 namespace Shop.Management.Repository.ShopType

@@ -44,6 +44,7 @@ namespace Shop.Management.Repository.SubProductCategory
                     IsDeleted = false,
                     CreatedBy = username,
                     CreatedDate = DateTime.Now,
+
                 };
 
                 _context.SubProductCategories.Add(data);
@@ -81,6 +82,8 @@ namespace Shop.Management.Repository.SubProductCategory
                     createdDate = item.CreatedDate,
                     updateBy = item.UpdateBy,
                     updatedDate = item.UpdatedDate,
+                    deletedBy = item.DeletedBy,
+                    deletedDate = item.DeletedDate,
                 }).ToList();
 
                 if (data.Count > 0)
@@ -120,6 +123,8 @@ namespace Shop.Management.Repository.SubProductCategory
                         createdDate = subCategory.CreatedDate,
                         updateBy = subCategory.UpdateBy,
                         updatedDate = subCategory.UpdatedDate,
+                        deletedBy = subCategory.DeletedBy,
+                        deletedDate = subCategory.DeletedDate,
                     };
                     return new Response<SubProductCategoryDto> { isSuccess = true, code = "Success", data = SPC };
                 }

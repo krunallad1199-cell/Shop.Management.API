@@ -1,5 +1,4 @@
-﻿
-using Shop.Management.Entity.Comman_Respons;
+﻿using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.ProductAttributeValue;
 
 namespace Shop.Management.Repository.ProductAttributeValue
