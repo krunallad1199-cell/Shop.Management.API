@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -28,18 +28,20 @@ namespace Shop.Management.Repository.Shop
                     return res;
                 }
 
-                var ShopExists = await _context.Shops.Where(x => x.Name == _shopDto.name).Select(x => x).FirstOrDefaultAsync();
+                var ShopExists = await _context.Shops.Where(x => x.Name == _shopDto.name && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                 if (ShopExists != null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Unit Name already exists !!";
+                    res.message = "Shop Name already exists !!";
                     return res;
                 }
 
                 DBContext.Models.Shop data = new()
                 {
                     Name = _shopDto.name,
+                    ShopTypeId = _shopDto.shopTypeId, // Add this
+                    IsActive = _shopDto.isActive ?? true,
                 };
 
                 _context.Shops.Add(data);
@@ -65,22 +67,25 @@ namespace Shop.Management.Repository.Shop
         {
             try
             {
-                List<DBContext.Models.Shop> List = await _context.Shops.Select(cm => cm).ToListAsync();
-                List<ShopDto> data = List.Select(item => new ShopDto()
+                var list = await (from s in _context.Shops
+                                  join st in _context.ShopTypes on s.ShopTypeId equals st.ShopTypeId into gj
+                                  from subSt in gj.DefaultIfEmpty()
+                                  select new ShopDto()
+                                  {
+                                      shopId = s.ShopId,
+                                      name = s.Name,
+                                      shopTypeId = s.ShopTypeId,
+                                      shopTypeName = subSt != null ? subSt.Name : "General",
+                                      isActive = s.IsActive,
+                                      isDeleted = s.IsDeleted
+                                  }).ToListAsync();
+
+                return new Response<List<ShopDto>>
                 {
-                    shopId = item.ShopId,
-                    name = item.Name,
-                }).ToList();
-
-                if (data.Count > 0)
-                    return new Response<List<ShopDto>>
-                    {
-                        isSuccess = true,
-                        code = "Success",
-                        data = data
-                    };
-
-                return new Response<List<ShopDto>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+                    isSuccess = true,
+                    code = "Success",
+                    data = list
+                };
 
             }
             catch (Exception ex)
@@ -94,16 +99,23 @@ namespace Shop.Management.Repository.Shop
         {
             try
             {
-                DBContext.Models.Shop? Unit = await _context.Shops.Where(x => x.ShopId == Id).Select(x => x).FirstOrDefaultAsync();
+                var shop = await (from s in _context.Shops
+                                  join st in _context.ShopTypes on s.ShopTypeId equals st.ShopTypeId into gj
+                                  from subSt in gj.DefaultIfEmpty()
+                                  where s.ShopId == Id
+                                  select new ShopDto()
+                                  {
+                                      shopId = s.ShopId,
+                                      name = s.Name,
+                                      shopTypeId = s.ShopTypeId,
+                                      shopTypeName = subSt != null ? subSt.Name : "General",
+                                      isActive = s.IsActive,
+                                      isDeleted = s.IsDeleted
+                                  }).FirstOrDefaultAsync();
 
-                if (Unit != null)
+                if (shop != null)
                 {
-                    ShopDto CD = new()
-                    {
-                        shopId = Unit.ShopId,
-                        name = Unit.Name,
-                    };
-                    return new Response<ShopDto> { isSuccess = true, code = "Success", data = CD };
+                    return new Response<ShopDto> { isSuccess = true, code = "Success", data = shop };
                 }
 
                 return new Response<ShopDto> { isSuccess = false, code = "Error", message = "Please Enter Valid ID !!" };
@@ -138,16 +150,18 @@ namespace Shop.Management.Repository.Shop
                 }
                 else
                 {
-                    var ShopExists = await _context.Shops.Where(x => x.Name == _shopDto.name).Select(x => x).FirstOrDefaultAsync();
+                    var ShopExists = await _context.Shops.Where(x => x.Name == _shopDto.name && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                     if (ShopExists != null && ShopExists.ShopId != CM.ShopId)
                     {
                         res.isSuccess = false;
                         res.code = "Error";
-                        res.message = "Unit Name already exists !!";
+                        res.message = "Shop Name already exists !!";
                         return res;
                     }
 
                     CM.Name = _shopDto.name;
+                    CM.ShopTypeId = _shopDto.shopTypeId; // Add this
+                    CM.IsActive = _shopDto.isActive ?? true;
                     _context.SaveChanges();
                 }
 
@@ -191,7 +205,9 @@ namespace Shop.Management.Repository.Shop
                 }
                 else
                 {
-                    _context.Shops.Remove(CM);
+                    CM.IsDeleted = true;
+                    CM.DeletedDate = DateTime.Now;
+                    CM.DeletedBy = username;
                     _context.SaveChanges();
                 }
 
@@ -210,5 +226,52 @@ namespace Shop.Management.Repository.Shop
                 return res;
             }
         }
+
+        public override async Task<Response<string>> DeleteMultipleShops(List<int> ids, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please select at least one shop to delete.";
+                    return res;
+                }
+
+                int successCount = 0;
+
+                foreach (var id in ids)
+                {
+                    var shop = await _context.Shops.FindAsync(id);
+                    if (shop == null) continue;
+
+                    shop.IsDeleted = true;
+                    shop.DeletedBy = username;
+                    shop.DeletedDate = DateTime.Now;
+                    successCount++;
+                }
+
+                if (successCount > 0)
+                {
+                    await _context.SaveChangesAsync();
+                }
+
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = $"Successfully deleted {successCount} shop(s).";
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
+
     }
 }

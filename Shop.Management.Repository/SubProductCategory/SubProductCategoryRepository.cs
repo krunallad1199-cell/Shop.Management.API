@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.SubProductCategory;
@@ -29,6 +29,10 @@ namespace Shop.Management.Repository.SubProductCategory
         }
 
         public virtual Task<Response<SubProductCategoryDto>> GetByIdSubProductCategory(int Id)
+        {
+            throw new NotImplementedException();
+        }
+        public virtual Task<Response<List<SubProductCategoryDto>>> GetSubProductCategoryByCategoryId(int CategoryId)
         {
             throw new NotImplementedException();
         }

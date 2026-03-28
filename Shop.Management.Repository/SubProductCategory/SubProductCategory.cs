@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -86,15 +86,12 @@ namespace Shop.Management.Repository.SubProductCategory
                     deletedDate = item.DeletedDate,
                 }).ToList();
 
-                if (data.Count > 0)
-                    return new Response<List<SubProductCategoryDto>>
-                    {
-                        isSuccess = true,
-                        code = "Success",
-                        data = data
-                    };
-
-                return new Response<List<SubProductCategoryDto>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+                return new Response<List<SubProductCategoryDto>>
+                {
+                    isSuccess = true,
+                    code = "Success",
+                    data = data
+                };
 
             }
             catch (Exception ex)
@@ -135,6 +132,41 @@ namespace Shop.Management.Repository.SubProductCategory
             {
                 _logger.LogError(ex.Message + " \n" + ex.StackTrace);
                 return new Response<SubProductCategoryDto> { isSuccess = false, code = "Error", message = ex.Message };
+            }
+        }
+
+        public override async Task<Response<List<SubProductCategoryDto>>> GetSubProductCategoryByCategoryId(int CategoryId)
+        {
+            try
+            {
+                List<DBContext.Models.SubProductCategory> subCategories = await _context.SubProductCategories
+                    .Where(x => x.CategoryId == CategoryId && x.IsDeleted == false)
+                    .ToListAsync();
+
+                List<SubProductCategoryDto> data = subCategories.Select(item => new SubProductCategoryDto()
+                {
+                    subCategoryId = item.SubCategoryId,
+                    subCategoryName = item.SubCategoryName,
+                    categoryId = item.CategoryId,
+                    isActive = item.IsActive,
+                    isDeleted = item.IsDeleted,
+                    createdBy = item.CreatedBy,
+                    createdDate = item.CreatedDate,
+                    updateBy = item.UpdateBy,
+                    updatedDate = item.UpdatedDate,
+                }).ToList();
+
+                return new Response<List<SubProductCategoryDto>>
+                {
+                    isSuccess = true,
+                    code = "Success",
+                    data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                return new Response<List<SubProductCategoryDto>> { isSuccess = false, code = "Error", message = ex.Message };
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.ShopTypeAttributeHendler;
@@ -26,7 +26,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveShopTypeAttribute([FromBody] ShopTypeAttributeDto _ShopTypeAttributeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveShopTypeAttributeQuery(_ShopTypeAttributeDto, username));
             if (response == null)
@@ -68,23 +68,25 @@ namespace Shop.Management.API.Controllers
         [HttpGet]
         //[AuthActionFilter(Module = "Collector", PermissionType = UserPermissionType.AllowView)]
         [Route("GetById")]
-        public async Task<IActionResult> GetByIdShopTypeAttribute(int Id)
+        public async Task<IActionResult> GetByIdShopTypeAttribute([FromQuery] int shopTypeId)
         {
-            var response = await _Mediator.Send(new GetShopTypeAttributeByIdQuery(Id));
+            var response = await _Mediator.Send(new GetShopTypeAttributeByIdQuery(shopTypeId));
             if (response == null)
                 return NotFound();
 
-            Response<ShopTypeAttributeDto> ObjData = _mapper.Map<Response<ShopTypeAttributeDto>>(response);
+            Response<List<ShopTypeAttributeDto>> ObjData = _mapper.Map<Response<List<ShopTypeAttributeDto>>>(response);
 
             if (ObjData.isSuccess == false)
-                return Ok(new Response<ShopTypeAttributeDto>
+            {
+                return Ok(new Response<List<ShopTypeAttributeDto>>
                 {
                     isSuccess = ObjData.isSuccess,
                     code = ObjData.code,
                     message = ObjData.message,
                 });
+            }
 
-            return Ok(new Response<ShopTypeAttributeDto>
+            return Ok(new Response<List<ShopTypeAttributeDto>>
             {
                 isSuccess = ObjData.isSuccess,
                 code = ObjData.code,
@@ -98,7 +100,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateShopTypeAttribute([FromBody] ShopTypeAttributeDto _ShopTypeAttributeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateShopTypeAttributeQuery(_ShopTypeAttributeDto, username));
             if (response == null)
                 return NotFound();
@@ -111,9 +113,9 @@ namespace Shop.Management.API.Controllers
         [HttpPost]
         //[AuthActionFilter(Module = "Collector", PermissionType = UserPermissionType.AllowDelete)]
         [Route("Delete")]
-        public async Task<IActionResult> DeleteShopTypeAttribute(int Id)
+        public async Task<IActionResult> DeleteShopTypeAttribute([FromQuery] int Id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new DeleteShopTypeAttributeQuery(Id, username));
             if (response == null)
                 return NotFound();

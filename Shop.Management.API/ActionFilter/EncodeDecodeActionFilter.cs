@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -18,12 +18,12 @@ namespace SyncWare.Config.API.Filters
 
         public override void OnActionExecuted(ActionExecutedContext context)
         {
-            string ApplicationMode = _configuration["ApplicationMode"];
+            string? ApplicationMode = _configuration["ApplicationMode"];
 
             if (ApplicationMode == "development")
                 return;
 
-            Object resultObject = null;
+            object? resultObject = null;
             if (context.Result is ObjectResult objectResult)
             {
                 resultObject = objectResult.Value;
@@ -45,7 +45,7 @@ namespace SyncWare.Config.API.Filters
         }
         public override async void OnActionExecuting(ActionExecutingContext context)
         {
-            string ApplicationMode = _configuration["ApplicationMode"];
+            string? ApplicationMode = _configuration["ApplicationMode"];
 
             if (ApplicationMode == "development")
                 return;
@@ -72,18 +72,21 @@ namespace SyncWare.Config.API.Filters
                 {
                     jsonBase64Array = JsonConvert.DeserializeObject(requestString) as JArray;
 
-                    var data = jsonBase64Array.Select(x => x).FirstOrDefault();
+                    var data = jsonBase64Array?.Select(x => x).FirstOrDefault();
 
-                    base64string = (string)data["data"];
+                    base64string = data?["data"]?.ToString();
                 }
                 else
-                    base64string = (string)jsonObject["data"];
+                    base64string = jsonObject["data"]?.ToString();
 
                 if (base64string != null)
                 {
                     //Getting the Type of the parameter from the action method attached to this filter
-                    Type currentActionParamType = context.ActionDescriptor.Parameters.Where(x => x.BindingInfo.BindingSource.DisplayName == "Body").FirstOrDefault().ParameterType;
-                    //var ParamType = coPath 'customChartSp[0].params[0].customChartId', ntext.ActionDescriptor.Parameters.Where(x=>x.BindingInfo.BindingSource.DisplayName == "Body").ToList();
+                    var paramDescriptor = context.ActionDescriptor.Parameters
+                        .Where(x => x.BindingInfo?.BindingSource?.DisplayName == "Body")
+                        .FirstOrDefault();
+
+                    Type? currentActionParamType = paramDescriptor?.ParameterType;
 
                     if (currentActionParamType != null)
                     {
@@ -93,12 +96,15 @@ namespace SyncWare.Config.API.Filters
                             var deStatus = Encoding.UTF8.GetString(byteValue);
 
                             var jObject = JsonConvert.DeserializeObject(deStatus, currentActionParamType);
-                            //string parameter = context.ActionDescriptor.Parameters.FirstOrDefault().Name;
-                            string parameter = context.ActionDescriptor.Parameters.Where(x => x.BindingInfo.BindingSource.DisplayName == "Body").FirstOrDefault().Name;
-                            context.ActionArguments[parameter] = jObject;
-
+                            string? parameter = context.ActionDescriptor.Parameters
+                                .Where(x => x.BindingInfo?.BindingSource?.DisplayName == "Body")
+                                .FirstOrDefault()?.Name;
+                            if (parameter != null)
+                            {
+                                context.ActionArguments[parameter] = jObject;
+                            }
                         }
-                        catch (Exception )
+                        catch (Exception)
                         {
 
                         }
@@ -107,8 +113,12 @@ namespace SyncWare.Config.API.Filters
                 }
                 else
                 {
-                    var parameterObject = Activator.CreateInstance(context.ActionDescriptor.Parameters.FirstOrDefault().ParameterType);
-                    context.ActionArguments[context.ActionDescriptor.Parameters.FirstOrDefault().Name] = parameterObject;
+                    var firstParam = context.ActionDescriptor.Parameters.FirstOrDefault();
+                    if (firstParam != null)
+                    {
+                        var parameterObject = Activator.CreateInstance(firstParam.ParameterType);
+                        context.ActionArguments[firstParam.Name] = parameterObject;
+                    }
                 }
             }
             base.OnActionExecuting(context);

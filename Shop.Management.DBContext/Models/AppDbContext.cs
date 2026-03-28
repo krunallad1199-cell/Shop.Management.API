@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
@@ -65,7 +65,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.ReorderLevel).HasDefaultValue(10);
             entity.Property(e => e.StockQty).HasDefaultValue(0);
 
-            entity.HasOne(d => d.SubCategory).WithMany(p => p.Products).HasConstraintName("FK__Products__catego__412EB0B6");
+            entity.HasOne(d => d.SubCategory).WithMany(p => p.Products).HasConstraintName("FK__Products__SubCategory");
 
             entity.HasOne(d => d.Supplier).WithMany(p => p.Products).HasConstraintName("FK__Products__suppli__4222D4EF");
         });
@@ -94,6 +94,9 @@ public partial class AppDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("PK__ShopType__3214EC0722AAD2F6");
 
             entity.Property(e => e.IsRequired).HasDefaultValue(false);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
         });
 
         modelBuilder.Entity<SubProductCategory>(entity =>
@@ -102,7 +105,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.IsActive).HasDefaultValue(true);
 
-            entity.HasOne(d => d.Category).WithMany(p => p.InverseCategory).HasConstraintName("FK_SubProduct_Categories_Parent");
+            entity.HasOne(d => d.Category).WithMany(p => p.SubProductCategories).HasConstraintName("FK_SubProduct_Categories_Parent");
         });
 
         modelBuilder.Entity<Supplier>(entity =>
@@ -116,6 +119,42 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<UnitType>(entity =>
         {
             entity.HasKey(e => e.UnitTypeId).HasName("PK__UnitType__1B7AB934C88E9895");
+
+            entity.Property(e => e.IsActive)
+                .HasColumnName("IsActive")
+                .HasDefaultValue(true);
+
+            entity.Property(e => e.IsDeleted)
+                .HasColumnName("IsDeleted")
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.CreatedBy)
+                .HasColumnName("CreatedBy")
+                .HasMaxLength(100)
+                .IsUnicode(false);
+
+            entity.Property(e => e.CreatedDate)
+                .HasColumnName("CreatedDate")
+                .HasColumnType("datetime")
+                .HasDefaultValueSql("(getdate())");
+
+            entity.Property(e => e.UpdateBy)
+                .HasColumnName("UpdateBy")
+                .HasMaxLength(100)
+                .IsUnicode(false);
+
+            entity.Property(e => e.UpdateDate)
+                .HasColumnName("UpdateDate")
+                .HasColumnType("datetime");
+
+            entity.Property(e => e.DeletedBy)
+                .HasColumnName("DeletedBy")
+                .HasMaxLength(100)
+                .IsUnicode(false);
+
+            entity.Property(e => e.DeletedDate)
+                .HasColumnName("DeletedDate")
+                .HasColumnType("datetime");
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -27,12 +27,12 @@ namespace Shop.Management.Repository.UnitType
                     return res;
                 }
 
-                var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _unitTypeDto.name).Select(x => x).FirstOrDefaultAsync();
+                var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _unitTypeDto.name && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                 if (unitTypeExists != null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Unit Name already exists !!";
+                    res.message = "Shop Name already exists !!";
                     return res;
                 }
 
@@ -40,6 +40,10 @@ namespace Shop.Management.Repository.UnitType
                 {
                     Name = _unitTypeDto.name,
                     Description = _unitTypeDto.description,
+                    IsActive = _unitTypeDto.isActive ?? true,
+                    IsDeleted = false,
+                    CreatedBy = username,
+                    CreatedDate = DateTime.Now,
                 };
 
                 _context.UnitTypes.Add(data);
@@ -65,23 +69,21 @@ namespace Shop.Management.Repository.UnitType
         {
             try
             {
-                List<DBContext.Models.UnitType> List = await _context.UnitTypes.Select(cm => cm).ToListAsync();
+                List<DBContext.Models.UnitType> List = await _context.UnitTypes.Where(x => x.IsDeleted == false).Select(cm => cm).ToListAsync();
                 List<UnitTypeDto> data = List.Select(item => new UnitTypeDto()
                 {
                     unitTypeId = item.UnitTypeId,
                     name = item.Name,
                     description = item.Description,
+                    isActive = item.IsActive,
                 }).ToList();
 
-                if (data.Count > 0)
-                    return new Response<List<UnitTypeDto>>
-                    {
-                        isSuccess = true,
-                        code = "Success",
-                        data = data
-                    };
-
-                return new Response<List<UnitTypeDto>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+                return new Response<List<UnitTypeDto>>
+                {
+                    isSuccess = true,
+                    code = "Success",
+                    data = data
+                };
 
             }
             catch (Exception ex)
@@ -104,6 +106,7 @@ namespace Shop.Management.Repository.UnitType
                         unitTypeId = Unit.UnitTypeId,
                         name = Unit.Name,
                         description = Unit.Description,
+                        isActive = Unit.IsActive,
                     };
                     return new Response<UnitTypeDto> { isSuccess = true, code = "Success", data = CD };
                 }
@@ -140,17 +143,20 @@ namespace Shop.Management.Repository.UnitType
                 }
                 else
                 {
-                    var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _unitTypeDto.name).Select(x => x).FirstOrDefaultAsync();
+                    var unitTypeExists = await _context.UnitTypes.Where(x => x.Name == _unitTypeDto.name && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                     if (unitTypeExists != null && unitTypeExists.UnitTypeId != CM.UnitTypeId)
                     {
                         res.isSuccess = false;
                         res.code = "Error";
-                        res.message = "Unit Name already exists !!";
+                        res.message = "Shop Name already exists !!";
                         return res;
                     }
 
                     CM.Name = _unitTypeDto.name;
                     CM.Description = _unitTypeDto.description;
+                    CM.IsActive = _unitTypeDto.isActive ?? true;
+                    CM.UpdateBy = username;
+                    CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -194,7 +200,9 @@ namespace Shop.Management.Repository.UnitType
                 }
                 else
                 {
-                    _context.UnitTypes.Remove(CM);
+                    CM.IsDeleted = true;
+                    CM.DeletedBy = username;
+                    CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -202,6 +210,52 @@ namespace Shop.Management.Repository.UnitType
                 res.code = "Success";
                 res.message = "UnitType Deleted Successfully!";
 
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
+
+        public override async Task<Response<string>> DeleteMultipleUnitTypes(List<int> ids, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please select at least one unit type to delete.";
+                    return res;
+                }
+
+                int successCount = 0;
+
+                foreach (var id in ids)
+                {
+                    var unitType = await _context.UnitTypes.FindAsync(id);
+                    if (unitType == null) continue;
+
+                    unitType.IsDeleted = true;
+                    unitType.DeletedBy = username;
+                    unitType.DeletedDate = DateTime.Now;
+                    successCount++;
+                }
+
+                if (successCount > 0)
+                {
+                    await _context.SaveChangesAsync();
+                }
+
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = $"Successfully deleted {successCount} unit type(s).";
                 return res;
             }
             catch (Exception ex)

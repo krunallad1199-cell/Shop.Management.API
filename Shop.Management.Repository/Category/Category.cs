@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -20,7 +20,7 @@ namespace Shop.Management.Repository.Category
             Response<string> res = new();
             try
             {
-                if (_categoryDto == null)
+                if (_categoryDto == null || string.IsNullOrWhiteSpace(_categoryDto.CategoryName))
                 {
                     res.isSuccess = false;
                     res.code = "Error";
@@ -28,7 +28,7 @@ namespace Shop.Management.Repository.Category
                     return res;
                 }
 
-                var categoreisExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                var categoreisExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName && x.IsDeleted == false).Select(x => x).FirstOrDefaultAsync();
                 if (categoreisExists != null)
                 {
                     res.isSuccess = false;
@@ -39,7 +39,14 @@ namespace Shop.Management.Repository.Category
 
                 DBContext.Models.Category categorydata = new()
                 {
-                    CategoryName = _categoryDto.CategoryName,
+                    CategoryName = _categoryDto.CategoryName ?? string.Empty,
+                    ShopTypeId = _categoryDto.ShopTypeId,
+                    SortOrder = _categoryDto.SortOrder,
+                    ParentId = _categoryDto.ParentId,
+                    IsActive = _categoryDto.IsActive ?? true,
+                    IsDeleted = false,
+                    CreatedBy = username,
+                    CreatedDate = DateTime.Now,
                 };
 
                 _context.Categories.Add(categorydata);
@@ -65,34 +72,30 @@ namespace Shop.Management.Repository.Category
         {
             try
             {
-                List<DBContext.Models.Category> List = await _context.Categories.Select(cm => cm).ToListAsync();
+                List<DBContext.Models.Category> List = await _context.Categories.Where(x => x.IsDeleted == false).Select(cm => cm).ToListAsync();
                 List<CategoryDto> data = List.Select(item => new CategoryDto()
                 {
                     CategoryId = item.CategoryId,
                     CategoryName = item.CategoryName,
-                    CreatedBy = item.CreatedBy,
-                    CreatedDate = item.CreatedDate,
-                    DeletedBy = item.DeletedBy,
-                    DeletedDate = item.DeletedDate,
-                    IsActive = item.IsDeleted,
-                    IsDeleted = item.IsDeleted,
-                    ParentId = item.ParentId,
                     ShopTypeId = item.ShopTypeId,
                     SortOrder = item.SortOrder,
+                    ParentId = item.ParentId,
+                    IsActive = item.IsActive,
+                    IsDeleted = item.IsDeleted,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
                     UpdateBy = item.UpdateBy,
                     UpdateDate = item.UpdateDate,
-                    //description = item.de,
+                    DeletedBy = item.DeletedBy,
+                    DeletedDate = item.DeletedDate,
                 }).ToList();
 
-                if (data.Count > 0)
-                    return new Response<List<CategoryDto>>
-                    {
-                        isSuccess = true,
-                        code = "Success",
-                        data = data
-                    };
-
-                return new Response<List<CategoryDto>> { isSuccess = false, code = "Error", message = "Data Not Available !!" };
+                return new Response<List<CategoryDto>>
+                {
+                    isSuccess = true,
+                    code = "Success",
+                    data = data
+                };
 
             }
             catch (Exception ex)
@@ -114,7 +117,17 @@ namespace Shop.Management.Repository.Category
                     {
                         CategoryId = category.CategoryId,
                         CategoryName = category.CategoryName,
-                       
+                        ShopTypeId = category.ShopTypeId,
+                        SortOrder = category.SortOrder,
+                        ParentId = category.ParentId,
+                        IsActive = category.IsActive,
+                        IsDeleted = category.IsDeleted,
+                        CreatedBy = category.CreatedBy,
+                        CreatedDate = category.CreatedDate,
+                        UpdateBy = category.UpdateBy,
+                        UpdateDate = category.UpdateDate,
+                        DeletedBy = category.DeletedBy,
+                        DeletedDate = category.DeletedDate,
                     };
                     return new Response<CategoryDto> { isSuccess = true, code = "Success", data = CD };
                 }
@@ -128,16 +141,51 @@ namespace Shop.Management.Repository.Category
             }
         }
 
+        public override async Task<Response<List<CategoryDto>>> GetCategoryByShopTypeId(int ShopTypeId)
+        {
+            try
+            {
+                List<DBContext.Models.Category> categories = await _context.Categories
+                    .Where(x => x.ShopTypeId == ShopTypeId && x.IsDeleted == false)
+                    .ToListAsync();
+
+                List<CategoryDto> data = categories.Select(item => new CategoryDto()
+                {
+                    CategoryId = item.CategoryId,
+                    CategoryName = item.CategoryName,
+                    ShopTypeId = item.ShopTypeId,
+                    SortOrder = item.SortOrder,
+                    ParentId = item.ParentId,
+                    IsActive = item.IsActive,
+                    IsDeleted = item.IsDeleted,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                }).ToList();
+
+                return new Response<List<CategoryDto>>
+                {
+                    isSuccess = true,
+                    code = "Success",
+                    data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                return new Response<List<CategoryDto>> { isSuccess = false, code = "Error", message = ex.Message };
+            }
+        }
+
         public override async Task<Response<string>> UpdateCategory(CategoryDto _categoryDto, string username)
         {
             Response<string> res = new();
             try
             {
-                if (_categoryDto == null)
+                if (_categoryDto == null || string.IsNullOrWhiteSpace(_categoryDto.CategoryName))
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = "Please Enter Category details";
+                    res.message = "Please Enter Valid Category details";
                     return res;
                 }
 
@@ -151,7 +199,7 @@ namespace Shop.Management.Repository.Category
                 }
                 else
                 {
-                    var categoryExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName).Select(x => x).FirstOrDefaultAsync();
+                    var categoryExists = await _context.Categories.Where(x => x.CategoryName == _categoryDto.CategoryName && x.IsDeleted == false).Select(x => x).FirstOrDefaultAsync();
                     if (categoryExists != null && categoryExists.CategoryId != CM.CategoryId)
                     {
                         res.isSuccess = false;
@@ -160,8 +208,13 @@ namespace Shop.Management.Repository.Category
                         return res;
                     }
 
-                    CM.CategoryName = _categoryDto.CategoryName;
-                   // CM.Description = _categoryDto.description;
+                    CM.CategoryName = _categoryDto.CategoryName ?? string.Empty;
+                    CM.ShopTypeId = _categoryDto.ShopTypeId;
+                    CM.SortOrder = _categoryDto.SortOrder;
+                    CM.ParentId = _categoryDto.ParentId;
+                    CM.IsActive = _categoryDto.IsActive;
+                    CM.UpdateBy = username;
+                    CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -205,7 +258,9 @@ namespace Shop.Management.Repository.Category
                 }
                 else
                 {
-                    _context.Categories.Remove(CM);
+                    CM.IsDeleted = true;
+                    CM.DeletedBy = username;
+                    CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -213,6 +268,68 @@ namespace Shop.Management.Repository.Category
                 res.code = "Success";
                 res.message = "Category Deleted Successfully!";
 
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
+
+        public override async Task<Response<string>> DeleteMultipleCategories(List<int> ids, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please select at least one category to delete.";
+                    return res;
+                }
+
+                int successCount = 0;
+                List<string> failures = new();
+
+                foreach (var id in ids)
+                {
+                    var category = await _context.Categories.FindAsync(id);
+                    if (category == null) continue;
+
+                    var isLinkedToProduct = await _context.Products.AnyAsync(x => x.SubCategoryId == id && x.IsDeleted != true);
+                    if (isLinkedToProduct)
+                    {
+                        failures.Add($"'{category.CategoryName}' is linked to active products");
+                        continue;
+                    }
+
+                    category.IsDeleted = true;
+                    category.DeletedBy = username;
+                    category.DeletedDate = DateTime.Now;
+                    successCount++;
+                }
+
+                if (successCount > 0)
+                {
+                    await _context.SaveChangesAsync();
+                }
+
+                if (failures.Count > 0)
+                {
+                    res.isSuccess = successCount > 0;
+                    res.code = successCount > 0 ? "PartialSuccess" : "Error";
+                    res.message = $"Deleted {successCount} category(s). Errors: " + string.Join("; ", failures);
+                    return res;
+                }
+
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = $"Successfully deleted {successCount} category(s).";
                 return res;
             }
             catch (Exception ex)

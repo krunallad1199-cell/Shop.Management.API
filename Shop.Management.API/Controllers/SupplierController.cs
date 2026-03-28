@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.SupplierHendler;
@@ -27,7 +27,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveSupplier([FromBody] SupplierDto _supplierDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveSupplierQuery(_supplierDto, username));
             if (response == null)
@@ -99,7 +99,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateSupplier([FromBody] SupplierDto _supplierDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateSupplierQuery(_supplierDto, username));
             if (response == null)
                 return NotFound();
@@ -114,7 +114,7 @@ namespace Shop.Management.API.Controllers
         [Route("Delete")]
         public async Task<IActionResult> DeleteSupplier(int Id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new DeleteSupplierQuery(Id, username));
             if (response == null)
                 return NotFound();

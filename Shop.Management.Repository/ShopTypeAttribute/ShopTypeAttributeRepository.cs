@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.ShopTypeAttribute;
@@ -26,7 +26,7 @@ namespace Shop.Management.Repository.ShopTypeAttribute
             throw new NotImplementedException();
         }
 
-        public virtual Task<Response<ShopTypeAttributeDto>> GetByIdShopTypeAttribute(int Id)
+        public virtual Task<Response<List<ShopTypeAttributeDto>>> GetByIdShopTypeAttribute(int Id)
         {
             throw new NotImplementedException();
         }

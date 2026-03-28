@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -29,18 +29,30 @@ namespace Shop.Management.Repository.Product
                     return res;
                 }
 
-                var productExists = await _context.Products.Where(x => x.ProductName == _productDto.productName).Select(x => x).FirstOrDefaultAsync();
+                var productExists = await _context.Products.Where(x => x.ProductName == _productDto.productName && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                 if (productExists != null)
                 {
                     res.isSuccess = false;
                     res.code = "Error";
-                    res.message = " Product already exists !!";
+                    res.message = "Product Name already exists !!";
                     return res;
                 }
 
                 DBContext.Models.Product data = new()
                 {
                     ProductName = _productDto.productName,
+                    SubCategoryId = _productDto.subCategoryId,
+                    SupplierId = _productDto.supplierId,
+                    StockUnitCount = _productDto.stockUnitCount,
+                    CostPrice = _productDto.costPrice,
+                    SellingPrice = _productDto.sellingPrice,
+                    StockQty = _productDto.stockQty,
+                    ReorderLevel = _productDto.reorderLevel,
+                    UnitTypeId = _productDto.unitTypeId,
+                    IsActive = _productDto.isActive ?? true,
+                    IsDeleted = false,
+                    CreatedBy = username,
+                    CreatedDate = DateTime.Now,
                 };
 
                 _context.Products.Add(data);
@@ -54,10 +66,11 @@ namespace Shop.Management.Repository.Product
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                var innerMsg = ex.InnerException != null ? " Inner: " + ex.InnerException.Message : "";
+                _logger.LogError(ex.Message + innerMsg + " \n" + ex.StackTrace);
                 res.isSuccess = false;
                 res.code = "Error";
-                res.message = ex.Message;
+                res.message = ex.Message + innerMsg;
                 return res;
             }
         }
@@ -66,7 +79,7 @@ namespace Shop.Management.Repository.Product
         {
             try
             {
-                List<DBContext.Models.Product> ProductList = await _context.Products.Select(cm => cm).ToListAsync();
+                List<DBContext.Models.Product> ProductList = await _context.Products.Where(x => x.IsDeleted == false).Select(cm => cm).ToListAsync();
                 List<ProductDto> Productdata = ProductList.Select(item => new ProductDto()
                 {
                     productId = item.ProductId,
@@ -173,16 +186,27 @@ namespace Shop.Management.Repository.Product
                 }
                 else
                 {
-                    var productExists = await _context.Products.Where(x => x.ProductName == _productDto.productName).Select(x => x).FirstOrDefaultAsync();
+                    var productExists = await _context.Products.Where(x => x.ProductName == _productDto.productName && x.IsDeleted != true).Select(x => x).FirstOrDefaultAsync();
                     if (productExists != null && productExists.ProductId != CM.ProductId)
                     {
                         res.isSuccess = false;
                         res.code = "Error";
-                        res.message = " Product already exists !!";
+                        res.message = "Product Name already exists !!";
                         return res;
                     }
 
                     CM.ProductName = _productDto.productName;
+                    CM.SubCategoryId = _productDto.subCategoryId;
+                    CM.SupplierId = _productDto.supplierId;
+                    CM.StockUnitCount = _productDto.stockUnitCount;
+                    CM.CostPrice = _productDto.costPrice;
+                    CM.SellingPrice = _productDto.sellingPrice;
+                    CM.StockQty = _productDto.stockQty;
+                    CM.ReorderLevel = _productDto.reorderLevel;
+                    CM.UnitTypeId = _productDto.unitTypeId;
+                    CM.IsActive = _productDto.isActive;
+                    CM.UpdateBy = username;
+                    CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -194,10 +218,11 @@ namespace Shop.Management.Repository.Product
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                var innerMsg = ex.InnerException != null ? " Inner: " + ex.InnerException.Message : "";
+                _logger.LogError(ex.Message + innerMsg + " \n" + ex.StackTrace);
                 res.isSuccess = false;
                 res.code = "Error";
-                res.message = ex.Message;
+                res.message = ex.Message + innerMsg;
                 return res;
             }
         }
@@ -226,7 +251,9 @@ namespace Shop.Management.Repository.Product
                 }
                 else
                 {
-                    _context.Products.Remove(CM);
+                    CM.IsDeleted = true;
+                    CM.DeletedBy = username;
+                    CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
                 }
 
@@ -238,10 +265,55 @@ namespace Shop.Management.Repository.Product
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                var innerMsg = ex.InnerException != null ? " Inner: " + ex.InnerException.Message : "";
+                _logger.LogError(ex.Message + innerMsg + " \n" + ex.StackTrace);
                 res.isSuccess = false;
                 res.code = "Error";
-                res.message = ex.Message;
+                res.message = ex.Message + innerMsg;
+                return res;
+            }
+        }
+
+        public override async Task<Response<string>> DeleteMultipleProducts(List<int> ids, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please select at least one product to delete.";
+                    return res;
+                }
+
+                int successCount = 0;
+                foreach (var id in ids)
+                {
+                    var product = await _context.Products.FindAsync(id);
+                    if (product == null) continue;
+
+                    product.IsDeleted = true;
+                    product.DeletedBy = username;
+                    product.DeletedDate = DateTime.Now;
+                    successCount++;
+                }
+
+                if (successCount > 0)
+                    await _context.SaveChangesAsync();
+
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = $"Successfully deleted {successCount} product(s).";
+                return res;
+            }
+            catch (Exception ex)
+            {
+                var innerMsg = ex.InnerException != null ? " Inner: " + ex.InnerException.Message : "";
+                _logger.LogError(ex.Message + innerMsg + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message + innerMsg;
                 return res;
             }
         }

@@ -1,8 +1,9 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Shop.Management.Entity.Product;
+using Microsoft.EntityFrameworkCore;
 using Shop.Management.API.Configuration.ProductHendler;
+using Shop.Management.Entity.Product;
 namespace Shop.Management.API.Controllers
 {
     [Route("api/[controller]")]
@@ -23,8 +24,9 @@ namespace Shop.Management.API.Controllers
         [HttpPost("SaveProduct")]
         public async Task<IActionResult> SaveProduct([FromBody] ProductDto productData)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new SaveProductQuery(productData, username));
+            if (!response.isSuccess) return BadRequest(response);
             return Ok(response);
         }
 
@@ -32,6 +34,7 @@ namespace Shop.Management.API.Controllers
         public async Task<IActionResult> GetAllProductsQuery()
         {
             var response = await _mediator.Send(new GetAllProductsQuery());
+            if (!response.isSuccess) return BadRequest(response);
             return Ok(response);
         }
 
@@ -47,22 +50,35 @@ namespace Shop.Management.API.Controllers
         {
             var response = await _mediator.Send(new GetByIdProductQuery(id));
             if (response == null) return NotFound();
+            if (!response.isSuccess) return BadRequest(response);
             return Ok(response);
         }
 
         [HttpPost("UpdateProduct")]
         public async Task<IActionResult> UpdateProduct([FromBody] ProductDto productData)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new UpdateProductQuery(productData, username));
+            if (!response.isSuccess) return BadRequest(response);
             return Ok(response);
         }
+
 
         [HttpDelete("DeleteProduct/{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new DeleteProductQuery(id, username));
+            if (!response.isSuccess) return BadRequest(response);
+            return Ok(response);
+        }
+
+        [HttpPost("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleProducts([FromBody] List<int> ids)
+        {
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _mediator.Send(new DeleteMultipleProductsQuery(ids, username));
+            if (!response.isSuccess && response.code != "PartialSuccess") return BadRequest(response);
             return Ok(response);
         }
     }

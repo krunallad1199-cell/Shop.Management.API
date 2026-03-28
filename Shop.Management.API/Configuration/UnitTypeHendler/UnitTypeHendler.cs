@@ -1,11 +1,12 @@
-﻿using MediatR;
+using MediatR;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.UnitType;
 
 namespace Shop.Management.API.Configuration.UnitTypeHendler
 {
     public class SupplierHendler : IRequestHandler<SaveUnitTypeQuery, Response<string>>, IRequestHandler<GetAllUnitTypeQuery, Response<List<UnitTypeDto>>>, IRequestHandler<GetByIdUnitTypeQuery, Response<UnitTypeDto>>,
-         IRequestHandler<UpdateUnitTypeQuery, Response<string>>, IRequestHandler<DeleteUnitTypeQuery, Response<string>>
+         IRequestHandler<UpdateUnitTypeQuery, Response<string>>, IRequestHandler<DeleteUnitTypeQuery, Response<string>>,
+         IRequestHandler<DeleteMultipleUnitTypesQuery, Response<string>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -37,6 +38,11 @@ namespace Shop.Management.API.Configuration.UnitTypeHendler
         public async Task<Response<string>> Handle(DeleteUnitTypeQuery request, CancellationToken cancellationToken)
         {
             return await _unitOfWork.UnitType.DeleteUnitType(request.Id, request.username);
+        }
+
+        public async Task<Response<string>> Handle(DeleteMultipleUnitTypesQuery request, CancellationToken cancellationToken)
+        {
+            return await _unitOfWork.UnitType.DeleteMultipleUnitTypes(request.Ids, request.username);
         }
 
     }

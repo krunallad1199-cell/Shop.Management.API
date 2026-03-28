@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -44,9 +44,9 @@ public partial class SubProductCategory
     public DateTime? DeletedDate { get; set; }
 
     [ForeignKey("CategoryId")]
-    [InverseProperty("InverseCategory")]
-    public virtual SubProductCategory? Category { get; set; }
+    [InverseProperty("SubProductCategories")]
+    public virtual Category? Category { get; set; }
 
-    [InverseProperty("Category")]
-    public virtual ICollection<SubProductCategory> InverseCategory { get; set; } = new List<SubProductCategory>();
+    [InverseProperty("SubCategory")]
+    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 }

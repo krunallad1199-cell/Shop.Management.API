@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -53,6 +53,6 @@ public partial class Category
     [InverseProperty("InverseParent")]
     public virtual Category? Parent { get; set; }
 
-    [InverseProperty("SubCategory")]
-    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+    [InverseProperty("Category")]
+    public virtual ICollection<SubProductCategory> SubProductCategories { get; set; } = new List<SubProductCategory>();
 }

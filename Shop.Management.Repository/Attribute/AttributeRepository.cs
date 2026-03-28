@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Attribute;
 using Shop.Management.Entity.Comman_Respons;
@@ -37,6 +37,11 @@ namespace Shop.Management.Repository.Attribute
         }
 
         public virtual Task<Response<string>> DeleteAttribute(int attributeId, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> DeleteMultipleAttributes(List<int> ids, string username)
         {
             throw new NotImplementedException();
         }

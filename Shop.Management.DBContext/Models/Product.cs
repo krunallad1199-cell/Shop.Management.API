@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Shop.Management.DBContext.Models;
 
-[Index("StockUnitCount", Name = "UQ__Products__ACE1EF73CC864D09", IsUnique = true)]
 public partial class Product
 {
     [Key]
@@ -61,7 +60,7 @@ public partial class Product
 
     [ForeignKey("SubCategoryId")]
     [InverseProperty("Products")]
-    public virtual Category? SubCategory { get; set; }
+    public virtual SubProductCategory? SubCategory { get; set; }
 
     [ForeignKey("SupplierId")]
     [InverseProperty("Products")]

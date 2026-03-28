@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.ShopTypeHendler;
@@ -26,7 +26,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveShopType([FromBody] ShopTypeDto _shopTypeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveShopTypeQuery(_shopTypeDto, username));
             if (response == null)
@@ -98,7 +98,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateShopType([FromBody] ShopTypeDto _shopTypeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateShopTypeQuery(_shopTypeDto, username));
             if (response == null)
                 return NotFound();
@@ -110,11 +110,11 @@ namespace Shop.Management.API.Controllers
 
         [HttpPost]
         //[AuthActionFilter(Module = "Collector", PermissionType = UserPermissionType.AllowDelete)]
-        [Route("Delete")]
-        public async Task<IActionResult> DeleteShopType(int Id)
+        [Route("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleShopTypes([FromBody] List<int> ids)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
-            var response = await _Mediator.Send(new DeleteShopTypeQuery(Id, username));
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _Mediator.Send(new DeleteMultipleShopTypesQuery(ids, username));
             if (response == null)
                 return NotFound();
 
@@ -122,6 +122,19 @@ namespace Shop.Management.API.Controllers
 
             return Ok(objdata);
         }
-
+    
+        [HttpPost]
+        [Route("Delete")]
+        public async Task<IActionResult> DeleteShopType(int Id)
+        {
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _Mediator.Send(new DeleteShopTypeQuery(Id, username));
+            if (response == null)
+                return NotFound();
+    
+            Response<string> objdata = _mapper.Map<Response<string>>(response);
+    
+            return Ok(objdata);
+        }
     }
 }

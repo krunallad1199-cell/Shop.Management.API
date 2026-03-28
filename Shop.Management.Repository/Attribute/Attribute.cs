@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Attribute;
@@ -28,7 +28,7 @@ namespace Shop.Management.Repository.Attribute
                     return res;
                 }
 
-                var AttributeExists = await _context.Attributes.Where(x => x.Name == _attributeDto.name).Select(x => x).FirstOrDefaultAsync();
+                var AttributeExists = await _context.Attributes.Where(x => x.Name == _attributeDto.name && x.IsDeleted == false).Select(x => x).FirstOrDefaultAsync();
                 if (AttributeExists != null)
                 {
                     res.isSuccess = false;
@@ -40,7 +40,8 @@ namespace Shop.Management.Repository.Attribute
                 DBContext.Models.Attribute data = new()
                 {
                     Name = _attributeDto.name,
-                    //AttributeId = _attributeDto.attributeId,
+                    DataType = _attributeDto.dataType,
+                    IsActive = _attributeDto.isActive ?? true
                 };
 
                 _context.Attributes.Add(data);
@@ -66,11 +67,17 @@ namespace Shop.Management.Repository.Attribute
         {
             try
             {
-                List<DBContext.Models.Attribute> List = await _context.Attributes.Select(cm => cm).ToListAsync();
+                List<DBContext.Models.Attribute> List = await _context.Attributes
+                    .Where(x => x.IsDeleted == false)
+                    .Select(cm => cm)
+                    .ToListAsync();
                 List<AttributeDto> data = List.Select(item => new AttributeDto()
                 {
                     attributeId = item.AttributeId,
                     name = item.Name,
+                    dataType = item.DataType,
+                    isActive = item.IsActive,
+                    isDeleted = item.IsDeleted
                 }).ToList();
 
                 if (data.Count > 0)
@@ -103,6 +110,8 @@ namespace Shop.Management.Repository.Attribute
                     {
                         attributeId = Unit.AttributeId,
                         name = Unit.Name,
+                        dataType = Unit.DataType,
+                        isActive = Unit.IsActive
                     };
                     return new Response<AttributeDto> { isSuccess = true, code = "Success", data = CD };
                 }
@@ -139,7 +148,7 @@ namespace Shop.Management.Repository.Attribute
                 }
                 else
                 {
-                    var AttributeExists = await _context.Attributes.Where(x => x.Name == _attributeDto.name).Select(x => x).FirstOrDefaultAsync();
+                    var AttributeExists = await _context.Attributes.Where(x => x.Name == _attributeDto.name && x.IsDeleted == false).Select(x => x).FirstOrDefaultAsync();
                     if (AttributeExists != null && AttributeExists.AttributeId != CM.AttributeId)
                     {
                         res.isSuccess = false;
@@ -149,6 +158,8 @@ namespace Shop.Management.Repository.Attribute
                     }
 
                     CM.Name = _attributeDto.name;
+                    CM.DataType = _attributeDto.dataType;
+                    CM.IsActive = _attributeDto.isActive ?? CM.IsActive;
                     _context.SaveChanges();
                 }
 
@@ -192,7 +203,30 @@ namespace Shop.Management.Repository.Attribute
                 }
                 else
                 {
-                    _context.Attributes.Remove(CM);
+                    // Check Dependencies
+                    var isLinkedToShopType = await _context.ShopTypeAttributes.AnyAsync(x => x.AttributeId == Id);
+                    if (isLinkedToShopType)
+                    {
+                        res.isSuccess = false;
+                        res.code = "Error";
+                        res.message = "Cannot delete: This attribute is linked to one or more Shop Types.";
+                        return res;
+                    }
+
+                    var isLinkedToProduct = await _context.ProductAttributeValues.AnyAsync(x => x.AttributeId == Id);
+                    if (isLinkedToProduct)
+                    {
+                        res.isSuccess = false;
+                        res.code = "Error";
+                        res.message = "Cannot delete: This attribute is being used by one or more Products.";
+                        return res;
+                    }
+
+                    // Soft Delete
+                    CM.IsDeleted = true;
+                    CM.DeletedBy = username;
+                    CM.DeletedDate = DateTime.Now;
+                    
                     _context.SaveChanges();
                 }
 
@@ -212,6 +246,79 @@ namespace Shop.Management.Repository.Attribute
             }
         }
 
-        
+        public override async Task<Response<string>> DeleteMultipleAttributes(List<int> ids, string username)
+        {
+            Response<string> res = new();
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    res.isSuccess = false;
+                    res.code = "Error";
+                    res.message = "Please select at least one attribute to delete.";
+                    return res;
+                }
+
+                int successCount = 0;
+                List<string> failures = new();
+
+                foreach (var id in ids)
+                {
+                    var attr = await _context.Attributes.FindAsync(id);
+                    if (attr == null)
+                    {
+                        failures.Add($"ID {id}: Not found.");
+                        continue;
+                    }
+
+                    // Check Dependencies
+                    var isLinkedToShopType = await _context.ShopTypeAttributes.AnyAsync(x => x.AttributeId == id);
+                    if (isLinkedToShopType)
+                    {
+                        failures.Add($"'{attr.Name}': Linked to one or more Shop Types.");
+                        continue;
+                    }
+
+                    var isLinkedToProduct = await _context.ProductAttributeValues.AnyAsync(x => x.AttributeId == id);
+                    if (isLinkedToProduct)
+                    {
+                        failures.Add($"'{attr.Name}': Used by one or more Products.");
+                        continue;
+                    }
+
+                    // Soft Delete
+                    attr.IsDeleted = true;
+                    attr.DeletedBy = username;
+                    attr.DeletedDate = DateTime.Now;
+                    successCount++;
+                }
+
+                if (successCount > 0)
+                {
+                    await _context.SaveChangesAsync();
+                }
+
+                if (failures.Count > 0)
+                {
+                    res.isSuccess = successCount > 0;
+                    res.code = successCount > 0 ? "PartialSuccess" : "Error";
+                    res.message = $"Deleted {successCount} item(s). Errors: " + string.Join("; ", failures);
+                    return res;
+                }
+
+                res.isSuccess = true;
+                res.code = "Success";
+                res.message = $"Successfully deleted {successCount} attributes.";
+                return res;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message + " \n" + ex.StackTrace);
+                res.isSuccess = false;
+                res.code = "Error";
+                res.message = ex.Message;
+                return res;
+            }
+        }
     }
 }

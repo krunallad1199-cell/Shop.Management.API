@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.Shop;
@@ -38,6 +38,11 @@ namespace Shop.Management.Repository.Shop
         }
 
         public virtual Task<Response<string>> DeleteShop(int Id, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> DeleteMultipleShops(List<int> ids, string username)
         {
             throw new NotImplementedException();
         }

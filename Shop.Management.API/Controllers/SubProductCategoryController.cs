@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.SubProductCategoryHendler;
@@ -26,7 +26,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveSubProductCategory([FromBody] SubProductCategoryDto _subProductCategoryDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveSubProductCategoryQuery(_subProductCategoryDto, username));
             if (response == null)
@@ -93,12 +93,23 @@ namespace Shop.Management.API.Controllers
             });
         }
 
+        [HttpGet]
+        [Route("GetByCategoryId/{categoryId}")]
+        public async Task<IActionResult> GetByCategoryId(int categoryId)
+        {
+            var response = await _Mediator.Send(new GetSubProductCategoryByCategoryIdQuery(categoryId));
+            if (response == null)
+                return NotFound();
+
+            return Ok(response);
+        }
+
         [HttpPost]
         //[AuthActionFilter(Module = "Collector", PermissionType = UserPermissionType.AllowUpdate)]
         [Route("Update")]
         public async Task<IActionResult> UpdateSubProductCategory([FromBody] SubProductCategoryDto _subProductCategoryDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateSubProductCategoryQuery(_subProductCategoryDto, username));
             if (response == null)
                 return NotFound();
@@ -113,7 +124,7 @@ namespace Shop.Management.API.Controllers
         [Route("Delete")]
         public async Task<IActionResult> DeleteSubProductCategory(int Id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new DeleteSubProductCategoryQuery(Id, username));
             if (response == null)
                 return NotFound();

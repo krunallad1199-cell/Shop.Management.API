@@ -1,4 +1,4 @@
-﻿
+
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.Shop;
 
@@ -12,5 +12,6 @@ namespace Shop.Management.Repository.Shop
         Task<Response<ShopDto>> GetShopById(int Id1);
         Task<Response<string>> UpdateShop(ShopDto _shopDto, string username);
         Task<Response<string>> DeleteShop(int shopId, string username);
+        Task<Response<string>> DeleteMultipleShops(List<int> ids, string username);
     }
 }

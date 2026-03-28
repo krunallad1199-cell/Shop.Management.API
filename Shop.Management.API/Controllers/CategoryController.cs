@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.CategoryHendler;
@@ -25,7 +25,7 @@ namespace Shop.Management.API.Controllers
         [HttpPost("SaveCategory")]
         public async Task<IActionResult> SaveCategory([FromBody] CategoryDto categoryData)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new SaveCategoryQuery(categoryData, username));
             return Ok(response);
         }
@@ -52,19 +52,34 @@ namespace Shop.Management.API.Controllers
             return Ok(response);
         }
 
+        [HttpGet("GetCategoryByShopTypeId/{shopTypeId}")]
+        public async Task<IActionResult> GetCategoryByShopTypeId(int shopTypeId)
+        {
+            var response = await _mediator.Send(new GetCategoryByShopTypeIdQuery(shopTypeId));
+            return Ok(response);
+        }
+
         [HttpPost("UpdateCategory")]
         public async Task<IActionResult> UpdateCategory([FromBody] CategoryDto categoryData)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new UpdateCategoryQuery(categoryData, username));
             return Ok(response);
         }
 
-        [HttpDelete("DeleteCategory/{id}")] 
+        [HttpPost("DeleteCategory")] 
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _mediator.Send(new DeleteCategoryQuery(id, username));
+            return Ok(response);
+        }
+
+        [HttpPost("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleCategories([FromBody] List<int> ids)
+        {
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _mediator.Send(new DeleteMultipleCategoriesQuery(ids, username));
             return Ok(response);
         }
     }

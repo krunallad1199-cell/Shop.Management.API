@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.UnitTypeHendler;
@@ -26,7 +26,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveUnitType([FromBody] UnitTypeDto _unitTypeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveUnitTypeQuery(_unitTypeDto, username));
             if (response == null)
@@ -98,7 +98,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateUnitType([FromBody] UnitTypeDto _unitTypeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateUnitTypeQuery(_unitTypeDto, username));
             if (response == null)
                 return NotFound();
@@ -113,8 +113,22 @@ namespace Shop.Management.API.Controllers
         [Route("Delete")]
         public async Task<IActionResult> DeleteUnitType(int Id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new DeleteUnitTypeQuery(Id, username));
+            if (response == null)
+                return NotFound();
+
+            Response<string> objdata = _mapper.Map<Response<string>>(response);
+
+            return Ok(objdata);
+        }
+
+        [HttpPost]
+        [Route("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleUnitTypes([FromBody] List<int> ids)
+        {
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _Mediator.Send(new DeleteMultipleUnitTypesQuery(ids, username));
             if (response == null)
                 return NotFound();
 

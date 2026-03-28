@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.ShopHendler;
@@ -27,7 +27,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveShop([FromBody] ShopDto _shopDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveShopQuery(_shopDto, username));
             if (response == null)
@@ -99,7 +99,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateShop([FromBody] ShopDto _shopDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateShopQuery(_shopDto, username));
             if (response == null)
                 return NotFound();
@@ -114,8 +114,22 @@ namespace Shop.Management.API.Controllers
         [Route("Delete")]
         public async Task<IActionResult> DeleteShop(int Id)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new DeleteShopQuery(Id, username));
+            if (response == null)
+                return NotFound();
+
+            Response<string> objdata = _mapper.Map<Response<string>>(response);
+
+            return Ok(objdata);
+        }
+
+        [HttpPost]
+        [Route("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleShops([FromBody] List<int> ids)
+        {
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _Mediator.Send(new DeleteMultipleShopsQuery(ids, username));
             if (response == null)
                 return NotFound();
 

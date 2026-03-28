@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
 using Shop.Management.Entity.UnitType;
@@ -37,6 +37,11 @@ namespace Shop.Management.Repository.UnitType
         }
 
         public virtual Task<Response<string>> DeleteUnitType(int Id, string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        public virtual Task<Response<string>> DeleteMultipleUnitTypes(List<int> ids, string username)
         {
             throw new NotImplementedException();
         }

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.AttributeHendler;
@@ -27,7 +27,7 @@ namespace Shop.Management.API.Controllers
         [Route("Save")]
         public async Task<IActionResult> SaveAttribute([FromBody] AttributeDto _AttributeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
 
             var response = await _Mediator.Send(new SaveAttributeQuery(_AttributeDto, username));
             if (response == null)
@@ -99,7 +99,7 @@ namespace Shop.Management.API.Controllers
         [Route("Update")]
         public async Task<IActionResult> UpdateAttribute([FromBody] AttributeDto _AttributeDto)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
             var response = await _Mediator.Send(new UpdateAttributeQuery(_AttributeDto, username));
             if (response == null)
                 return NotFound();
@@ -111,11 +111,11 @@ namespace Shop.Management.API.Controllers
 
         [HttpPost]
         //[AuthActionFilter(Module = "Collector", PermissionType = UserPermissionType.AllowDelete)]
-        [Route("Delete")]
-        public async Task<IActionResult> DeleteAttribute(int Id)
+        [Route("DeleteMultiple")]
+        public async Task<IActionResult> DeleteMultipleAttributes([FromBody] List<int> ids)
         {
-            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault();
-            var response = await _Mediator.Send(new DeleteAttributeQuery(Id, username));
+            var username = HttpContext.User.Claims.Select(x => x.Value).FirstOrDefault() ?? string.Empty;
+            var response = await _Mediator.Send(new DeleteMultipleAttributesQuery(ids, username));
             if (response == null)
                 return NotFound();
 
