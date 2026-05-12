@@ -52,6 +52,8 @@ namespace Shop.Management.Repository.Category
                 _context.Categories.Add(categorydata);
                 _context.SaveChanges();
 
+                await LogActivity(username, "CREATE_CATEGORY", "Categories", categorydata.CategoryId, $"Created category: {categorydata.CategoryName}", null);
+
                 res.isSuccess = true;
                 res.code = "Success";
                 res.message = "Category Saved Successfully!";
@@ -216,6 +218,8 @@ namespace Shop.Management.Repository.Category
                     CM.UpdateBy = username;
                     CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "UPDATE_CATEGORY", "Categories", CM.CategoryId, $"Updated category details for: {CM.CategoryName}", null);
                 }
 
                 res.isSuccess = true;
@@ -262,6 +266,8 @@ namespace Shop.Management.Repository.Category
                     CM.DeletedBy = username;
                     CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "DELETE_CATEGORY", "Categories", CM.CategoryId, $"Deleted category: {CM.CategoryName}", null);
                 }
 
                 res.isSuccess = true;

@@ -1,5 +1,6 @@
-﻿
+
 using Shop.Management.Repository.Attribute;
+using Shop.Management.Repository.Auth;
 using Shop.Management.Repository.Category;
 using Shop.Management.Repository.Product;
 using Shop.Management.Repository.ProductAttributeValue;
@@ -9,6 +10,7 @@ using Shop.Management.Repository.ShopTypeAttribute;
 using Shop.Management.Repository.SubProductCategory;
 using Shop.Management.Repository.Supplier;
 using Shop.Management.Repository.UnitType;
+using Shop.Management.Repository.Bill;
 
 namespace Shop.Management.API.Configuration
 {
@@ -25,6 +27,9 @@ namespace Shop.Management.API.Configuration
         IShopType ShopType { get; }
         IShopTypeAttribute ShopTypeAttribute { get; }
         IAttribute Attribute { get; }
+        IAuth Auth { get; }
+        Shop.Management.Repository.Audit.IAuditRepository Audit { get; }
+        IBill Bill { get; }
 
 
 

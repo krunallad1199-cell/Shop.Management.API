@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shop.Management.DBContext.Models;
 using Shop.Management.Entity.Comman_Respons;
@@ -51,6 +51,8 @@ namespace Shop.Management.Repository.Supplier
 
                 _context.Suppliers.Add(data);
                 _context.SaveChanges();
+
+                await LogActivity(username, "CREATE_SUPPLIER", "Suppliers", data.SupplierId, $"Created supplier: {data.SupplierName}", null);
 
                 res.isSuccess = true;
                 res.code = "Success";
@@ -183,6 +185,8 @@ namespace Shop.Management.Repository.Supplier
                     CM.UpdateBy = username;
                     CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "UPDATE_SUPPLIER", "Suppliers", CM.SupplierId, $"Updated supplier details for: {CM.SupplierName}", null);
                 }
 
                 res.isSuccess = true;
@@ -229,6 +233,8 @@ namespace Shop.Management.Repository.Supplier
                     CM.DeletedBy = username;
                     CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "DELETE_SUPPLIER", "Suppliers", CM.SupplierId, $"Deleted supplier: {CM.SupplierName}", null);
                 }
 
                 res.isSuccess = true;

@@ -58,6 +58,8 @@ namespace Shop.Management.Repository.Product
                 _context.Products.Add(data);
                 _context.SaveChanges();
 
+                await LogActivity(username, "CREATE_PRODUCT", "Products", data.ProductId, $"Created product: {data.ProductName}", null);
+
                 res.isSuccess = true;
                 res.code = "Success";
                 res.message = "Product Saved Successfully!";
@@ -208,6 +210,8 @@ namespace Shop.Management.Repository.Product
                     CM.UpdateBy = username;
                     CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "UPDATE_PRODUCT", "Products", CM.ProductId, $"Updated product details for: {CM.ProductName}", null);
                 }
 
                 res.isSuccess = true;
@@ -255,6 +259,8 @@ namespace Shop.Management.Repository.Product
                     CM.DeletedBy = username;
                     CM.DeletedDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "DELETE_PRODUCT", "Products", CM.ProductId, $"Deleted product: {CM.ProductName}", null);
                 }
 
                 res.isSuccess = true;

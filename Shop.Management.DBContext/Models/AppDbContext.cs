@@ -35,6 +35,22 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<UnitType> UnitTypes { get; set; }
 
+    public virtual DbSet<Role> Roles { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<Page> Pages { get; set; }
+
+    public virtual DbSet<UserPagePermission> UserPagePermissions { get; set; }
+    public virtual DbSet<UserShopMapping> UserShopMappings { get; set; }
+    public virtual DbSet<RoleTemplate> RoleTemplates { get; set; }
+    public virtual DbSet<RoleTemplatePermission> RoleTemplatePermissions { get; set; }
+    public virtual DbSet<SubUserDetail> SubUserDetails { get; set; }
+    public virtual DbSet<AuditLog> AuditLogs { get; set; }
+    public virtual DbSet<Bill> Bills { get; set; }
+    public virtual DbSet<BillItem> BillItems { get; set; }
+    public virtual DbSet<Expense> Expenses { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Attribute>(entity =>
@@ -155,6 +171,174 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.DeletedDate)
                 .HasColumnName("DeletedDate")
                 .HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.HasKey(e => e.RoleId).HasName("PK_Roles");
+
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PK_Users");
+
+            entity.HasIndex(e => e.Email).IsUnique().HasDatabaseName("UQ_Users_Email");
+
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.Role).WithMany(p => p.Users)
+                .HasForeignKey(d => d.RoleId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_Users_Roles");
+
+            entity.HasOne(d => d.ParentUser).WithMany(p => p.SubUsers)
+                .HasForeignKey(d => d.ParentUserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_Users_Parent");
+        });
+
+        modelBuilder.Entity<Page>(entity =>
+        {
+            entity.HasKey(e => e.PageId).HasName("PK_Pages");
+
+            entity.HasIndex(e => e.PageKey).IsUnique().HasDatabaseName("UQ_Pages_PageKey");
+
+            entity.Property(e => e.SortOrder).HasDefaultValue(0);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+        });
+
+        modelBuilder.Entity<UserPagePermission>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_UserPagePermissions");
+
+            entity.HasIndex(e => new { e.UserId, e.PageId }).IsUnique().HasDatabaseName("UQ_UPP_UserPage");
+
+            entity.Property(e => e.CanView).HasDefaultValue(true);
+            entity.Property(e => e.CanAdd).HasDefaultValue(false);
+            entity.Property(e => e.CanEdit).HasDefaultValue(false);
+            entity.Property(e => e.CanDelete).HasDefaultValue(false);
+            entity.Property(e => e.AssignedDate).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserPagePermissions)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_UPP_Users");
+
+            entity.HasOne(d => d.Page).WithMany(p => p.UserPagePermissions)
+                .HasForeignKey(d => d.PageId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_UPP_Pages");
+        });
+
+        modelBuilder.Entity<UserShopMapping>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_UserShopMapping");
+            entity.Property(e => e.AssignedDate).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserShopMappings)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_UserShopMapping_Users");
+
+            entity.HasOne(d => d.Shop).WithMany(p => p.UserShopMappings)
+                .HasForeignKey(d => d.ShopId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_UserShopMapping_Shops");
+        });
+
+        modelBuilder.Entity<RoleTemplate>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_RoleTemplates");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.ParentUser).WithMany(p => p.RoleTemplates)
+                .HasForeignKey(d => d.ParentUserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_RoleTemplates_Users");
+        });
+
+        modelBuilder.Entity<RoleTemplatePermission>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_RoleTemplatePermissions");
+
+            entity.HasOne(d => d.RoleTemplate).WithMany(p => p.RoleTemplatePermissions)
+                .HasForeignKey(d => d.TemplateId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_RTP_RoleTemplates");
+
+            entity.HasOne(d => d.Page).WithMany(p => p.RoleTemplatePermissions)
+                .HasForeignKey(d => d.PageId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_RTP_Pages");
+        });
+
+        modelBuilder.Entity<SubUserDetail>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_SubUserDetails");
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.User).WithOne(p => p.SubUserDetail)
+                .HasForeignKey<SubUserDetail>(d => d.UserId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_SubUserDetails_Users");
+        });
+
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_AuditLogs");
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.User).WithMany(p => p.AuditLogs)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_AuditLogs_Users");
+        });
+
+        modelBuilder.Entity<Bill>(entity =>
+        {
+            entity.HasKey(e => e.BillId).HasName("PK_Bills");
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.Date).HasDefaultValueSql("(getdate())");
+            entity.HasIndex(e => e.BillNumber).IsUnique();
+
+            entity.HasOne(d => d.Shop).WithMany()
+                .HasForeignKey(d => d.ShopId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_Bills_Shops");
+        });
+
+        modelBuilder.Entity<BillItem>(entity =>
+        {
+            entity.HasKey(e => e.BillItemId).HasName("PK_BillItems");
+
+            entity.HasOne(d => d.Bill).WithMany(p => p.BillItems)
+                .HasForeignKey(d => d.BillId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_BillItems_Bills");
+
+            entity.HasOne(d => d.Product).WithMany()
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_BillItems_Products");
+        });
+
+        modelBuilder.Entity<Expense>(entity =>
+        {
+            entity.HasKey(e => e.ExpenseId).HasName("PK_Expenses");
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.Date).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.Shop).WithMany()
+                .HasForeignKey(d => d.ShopId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_Expenses_Shops");
         });
 
         OnModelCreatingPartial(modelBuilder);

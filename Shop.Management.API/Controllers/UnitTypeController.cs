@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Management.API.Configuration.UnitTypeHendler;
 using Shop.Management.Entity.Comman_Respons;
@@ -7,7 +8,7 @@ using Shop.Management.Entity.UnitType;
 
 namespace Shop.Management.API.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class UnitTypeController : ControllerBase

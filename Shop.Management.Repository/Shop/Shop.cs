@@ -40,12 +40,16 @@ namespace Shop.Management.Repository.Shop
                 DBContext.Models.Shop data = new()
                 {
                     Name = _shopDto.name,
-                    ShopTypeId = _shopDto.shopTypeId, // Add this
+                    ShopTypeId = _shopDto.shopTypeId,
                     IsActive = _shopDto.isActive ?? true,
+                    CreatedBy = username,
+                    CreatedDate = DateTime.Now
                 };
 
                 _context.Shops.Add(data);
                 _context.SaveChanges();
+
+                await LogActivity(username, "CREATE_SHOP", "Shops", data.ShopId, $"Created shop: {data.Name}", null);
 
                 res.isSuccess = true;
                 res.code = "Success";
@@ -160,9 +164,13 @@ namespace Shop.Management.Repository.Shop
                     }
 
                     CM.Name = _shopDto.name;
-                    CM.ShopTypeId = _shopDto.shopTypeId; // Add this
+                    CM.ShopTypeId = _shopDto.shopTypeId;
                     CM.IsActive = _shopDto.isActive ?? true;
+                    CM.UpdateBy = username;
+                    CM.UpdateDate = DateTime.Now;
                     _context.SaveChanges();
+
+                    await LogActivity(username, "UPDATE_SHOP", "Shops", CM.ShopId, $"Updated shop details for: {CM.Name}", null);
                 }
 
                 res.isSuccess = true;
@@ -209,6 +217,7 @@ namespace Shop.Management.Repository.Shop
                     CM.DeletedDate = DateTime.Now;
                     CM.DeletedBy = username;
                     _context.SaveChanges();
+                    await LogActivity(username, "DELETE_SHOP", "Shops", CM.ShopId, $"Deleted shop: {CM.Name}", null);
                 }
 
                 res.isSuccess = true;
@@ -256,6 +265,7 @@ namespace Shop.Management.Repository.Shop
                 if (successCount > 0)
                 {
                     await _context.SaveChangesAsync();
+                    await LogActivity(username, "DELETE_MULTIPLE_SHOPS", "Shops", null, $"Deleted {successCount} shops using bulk delete", null);
                 }
 
                 res.isSuccess = true;

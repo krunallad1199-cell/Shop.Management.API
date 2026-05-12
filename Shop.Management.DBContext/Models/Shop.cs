@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -40,4 +40,7 @@ public partial class Shop
 
     [Column(TypeName = "datetime")]
     public DateTime? DeletedDate { get; set; }
+
+    [InverseProperty("Shop")]
+    public virtual ICollection<UserShopMapping> UserShopMappings { get; set; } = new List<UserShopMapping>();
 }

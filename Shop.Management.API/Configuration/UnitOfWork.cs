@@ -1,7 +1,8 @@
-﻿
+
 
 using Shop.Management.DBContext.Models;
 using Shop.Management.Repository.Attribute;
+using Shop.Management.Repository.Auth;
 using Shop.Management.Repository.Category;
 using Shop.Management.Repository.Product;
 using Shop.Management.Repository.ProductAttributeValue;
@@ -11,6 +12,7 @@ using Shop.Management.Repository.ShopTypeAttribute;
 using Shop.Management.Repository.SubProductCategory;
 using Shop.Management.Repository.Supplier;
 using Shop.Management.Repository.UnitType;
+using Shop.Management.Repository.Bill;
 
 namespace Shop.Management.API.Configuration
 {
@@ -34,6 +36,10 @@ namespace Shop.Management.API.Configuration
 
         public IAttribute Attribute { get; private set; }
 
+        public IAuth Auth { get; private set; }
+        public Repository.Audit.IAuditRepository Audit { get; private set; }
+        public IBill Bill { get; private set; }
+
        
 
         public UnitOfWork(AppDbContext context, IConfiguration configuration, ILogger<UnitOfWork> logger)
@@ -52,6 +58,9 @@ namespace Shop.Management.API.Configuration
             ShopType = new Repository.ShopType.ShopType(context, _logger);
             Attribute = new Repository.Attribute.Attribute(context, _logger);
             ShopTypeAttribute = new Repository.ShopTypeAttribute.ShopTypeAttribute(context, _logger);
+            Auth = new Repository.Auth.Auth(context, _logger);
+            Audit = new Repository.Audit.Audit(context, _logger);
+            Bill = new BillRepository(context, _logger);
 
         }
 
